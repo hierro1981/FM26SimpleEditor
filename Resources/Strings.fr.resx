@@ -1224,4 +1224,9 @@
   <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · prononcée le {1}</value></data>
   <data name="AvailabilityBanNote" xml:space="preserve"><value>La sauvegarde peut conserver des entrées masquées dans le jeu. Vérifiez la disponibilité pour le prochain match dans FM.</value></data>
   <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Lecture des blessures et des suspensions</value></data>
+  <data name="SearchGenderTitle" xml:space="preserve"><value>Genre (section du club)</value></data>
+  <data name="SearchGenderMen" xml:space="preserve"><value>Masculin (M)</value></data>
+  <data name="SearchGenderWomen" xml:space="preserve"><value>Féminin (F)</value></data>
+  <data name="SearchGenderUnknown" xml:space="preserve"><value>Indéterminé</value></data>
+  <data name="SearchGenderHint" xml:space="preserve"><value>Utilise la section enregistrée du club, si disponible. Les joueurs sans club ou dont les données divergent restent indéterminés.</value></data>
 </root>

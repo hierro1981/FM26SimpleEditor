@@ -2844,4 +2844,9 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · dal {1}</value></data>
   <data name="AvailabilityBanNote" xml:space="preserve"><value>Il salvataggio può conservare voci non più mostrate nel gioco. Verifica la disponibilità per la prossima partita in FM.</value></data>
   <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Lettura di infortuni e squalifiche</value></data>
+  <data name="SearchGenderTitle" xml:space="preserve"><value>Genere (settore del club)</value></data>
+  <data name="SearchGenderMen" xml:space="preserve"><value>Maschile (M)</value></data>
+  <data name="SearchGenderWomen" xml:space="preserve"><value>Femminile (F)</value></data>
+  <data name="SearchGenderUnknown" xml:space="preserve"><value>Non determinato</value></data>
+  <data name="SearchGenderHint" xml:space="preserve"><value>Il filtro usa il settore registrato del club, dove disponibile. Chi è senza club o ha dati incongruenti resta non determinato.</value></data>
 </root>

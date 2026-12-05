@@ -1224,4 +1224,9 @@
   <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · verhängt am {1}</value></data>
   <data name="AvailabilityBanNote" xml:space="preserve"><value>Der Spielstand kann Einträge enthalten, die das Spiel nicht mehr anzeigt. Prüfe die Verfügbarkeit für das nächste Spiel in FM.</value></data>
   <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Verletzungen und Sperren werden gelesen</value></data>
+  <data name="SearchGenderTitle" xml:space="preserve"><value>Geschlecht (Vereinsbereich)</value></data>
+  <data name="SearchGenderMen" xml:space="preserve"><value>Männer (M)</value></data>
+  <data name="SearchGenderWomen" xml:space="preserve"><value>Frauen (F)</value></data>
+  <data name="SearchGenderUnknown" xml:space="preserve"><value>Nicht ermittelt</value></data>
+  <data name="SearchGenderHint" xml:space="preserve"><value>Verwendet den gespeicherten Vereinsbereich, sofern verfügbar. Personen ohne Verein oder mit widersprüchlichen Daten bleiben ohne Zuordnung.</value></data>
 </root>

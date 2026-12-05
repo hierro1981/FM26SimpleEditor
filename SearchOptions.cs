@@ -56,12 +56,13 @@ public sealed class SearchOptions : UserControl
     private readonly ComboBox contract = Dropdown();
     private readonly ComboBox foot = Dropdown();
     private readonly ComboBox loan = Dropdown();
+    private readonly ComboBox gender = Dropdown();
     private readonly ToolTip tips = new();
     private readonly FlowLayoutPanel cards = new() { AutoSize = false, AutoScroll = true, Dock = DockStyle.Fill, WrapContents = true, Padding = Padding.Empty };
     private bool updating;
     public event EventHandler? Changed;
     public int ActiveCount => new[] { age, ca, pa, height, growth }.Count(range => range.Active) +
-        (position.SelectedIndex > 0 ? 1 : 0) + (contract.SelectedIndex > 0 ? 1 : 0) + (foot.SelectedIndex > 0 ? 1 : 0) + (loan.SelectedIndex > 0 ? 1 : 0);
+        (position.SelectedIndex > 0 ? 1 : 0) + (contract.SelectedIndex > 0 ? 1 : 0) + (foot.SelectedIndex > 0 ? 1 : 0) + (loan.SelectedIndex > 0 ? 1 : 0) + (gender.SelectedIndex > 0 ? 1 : 0);
 
     public SearchOptions()
     {
@@ -76,17 +77,20 @@ public sealed class SearchOptions : UserControl
             new Choice("6m", L10n.Get("Text_f69457a73dd8")), new Choice("12m", L10n.Get("Text_d2e2201308d8")), new Choice("active", L10n.Get("Text_e070660e5c42")), new Choice("unknown", L10n.Get("Text_c7172fdd812d"))]);
         foot.Items.AddRange([new Choice("all", L10n.Get("Text_7f65ef4af637")), new Choice("left", L10n.Get("Text_94a4c8661be8")), new Choice("right", L10n.Get("Text_7acb74dfc936")), new Choice("both", L10n.Get("Text_c2acac38d378"))]);
         loan.Items.AddRange([new Choice("all", L10n.Get("Text_7f65ef4af637")), new Choice("yes", L10n.Get("Text_71a727f536e4")), new Choice("no", L10n.Get("Text_57e4df9fbdb4")), new Choice("unknown", L10n.Get("Text_c7172fdd812d"))]);
-        contract.SelectedIndex = foot.SelectedIndex = loan.SelectedIndex = 0;
-        cards.Controls.AddRange([age, role, ca, pa, Card(L10n.Get("Text_725424c55624"), contract, 260), height, growth, Card(L10n.Get("Text_ceaf655a3ef2"), foot), Card(L10n.Get("Text_c4ff98018ca7"), loan)]);
+        gender.Items.AddRange([new Choice("all", L10n.Get("Text_7f65ef4af637")), new Choice("men", L10n.Get("SearchGenderMen")),
+            new Choice("women", L10n.Get("SearchGenderWomen")), new Choice("unknown", L10n.Get("SearchGenderUnknown"))]);
+        contract.SelectedIndex = foot.SelectedIndex = loan.SelectedIndex = gender.SelectedIndex = 0;
+        cards.Controls.AddRange([age, role, Card(L10n.Get("SearchGenderTitle"), gender), ca, pa, Card(L10n.Get("Text_725424c55624"), contract, 260), height, growth, Card(L10n.Get("Text_ceaf655a3ef2"), foot), Card(L10n.Get("Text_c4ff98018ca7"), loan)]);
         Controls.Add(cards);
         tips.SetToolTip(growth, L10n.Get("Text_5764e89cef6f"));
         tips.SetToolTip(pa, L10n.Get("Text_0af945bd4a9b"));
         tips.SetToolTip(age, L10n.Get("Text_8ca49b27492a"));
         tips.SetToolTip(contract, L10n.Get("Text_d1cb94b7d991"));
         tips.SetToolTip(position, L10n.Get("Text_f81f2c0dbff0"));
+        tips.SetToolTip(gender, L10n.Get("SearchGenderHint"));
         tips.SetToolTip(foot, L10n.Get("Text_0d15148c4e4a"));
         foreach (var range in new[] { age, ca, pa, height, growth }) range.Changed += (_, _) => Notify();
-        foreach (var combo in new[] { position, level, contract, foot, loan }) combo.SelectedIndexChanged += (_, _) => { level.Enabled = position.SelectedIndex > 0; Notify(); };
+        foreach (var combo in new[] { position, level, contract, foot, loan, gender }) combo.SelectedIndexChanged += (_, _) => { level.Enabled = position.SelectedIndex > 0; Notify(); };
         L10n.Capture(this, tips);
         SetLanguage(L10n.IsItalian);
     }
@@ -110,7 +114,7 @@ public sealed class SearchOptions : UserControl
     {
         updating = true;
         L10n.Apply(this, italian);
-        foreach (var combo in new[] { level, contract, foot, loan })
+        foreach (var combo in new[] { level, contract, foot, loan, gender })
             for (int i = 0; i < combo.Items.Count; i++)
                 if (combo.Items[i] is Choice choice) combo.Items[i] = new Choice(choice.Key, L10n.Translate(choice.Label, italian));
         var old = Key(position);
@@ -129,14 +133,14 @@ public sealed class SearchOptions : UserControl
         HeightMin = height.MinimumValue, HeightMax = height.MaximumValue, GrowthMin = growth.MinimumValue,
         Position = position.SelectedIndex > 0 ? Key(position) : null,
         PositionMin = Key(level) == "12" ? 12 : 15,
-        Contract = Key(contract), Foot = Key(foot), Loan = Key(loan)
+        Contract = Key(contract), Foot = Key(foot), Loan = Key(loan), Gender = Key(gender)
     };
 
     public void ResetFilters()
     {
         updating = true;
         foreach (var range in new[] { age, ca, pa, height, growth }) range.ResetFilter();
-        position.SelectedIndex = contract.SelectedIndex = foot.SelectedIndex = loan.SelectedIndex = level.SelectedIndex = 0;
+        position.SelectedIndex = contract.SelectedIndex = foot.SelectedIndex = loan.SelectedIndex = gender.SelectedIndex = level.SelectedIndex = 0;
         updating = false; Notify();
     }
 

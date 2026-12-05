@@ -2844,4 +2844,9 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · issued {1}</value></data>
   <data name="AvailabilityBanNote" xml:space="preserve"><value>The save may retain entries the game no longer shows. Check availability for the next match in FM.</value></data>
   <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Reading injuries and suspensions</value></data>
+  <data name="SearchGenderTitle" xml:space="preserve"><value>Gender (club category)</value></data>
+  <data name="SearchGenderMen" xml:space="preserve"><value>Men (M)</value></data>
+  <data name="SearchGenderWomen" xml:space="preserve"><value>Women (F)</value></data>
+  <data name="SearchGenderUnknown" xml:space="preserve"><value>Undetermined</value></data>
+  <data name="SearchGenderHint" xml:space="preserve"><value>Uses the club’s recorded category where available. Players without a club or with conflicting data remain undetermined.</value></data>
 </root>

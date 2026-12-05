@@ -130,6 +130,7 @@ public sealed class SearchRequest
     public string Contract { get; set; } = "all";
     public string Foot { get; set; } = "all";
     public string Loan { get; set; } = "all";
+    public string Gender { get; set; } = "all";
     public string LoanTeam { get; set; } = "playing";
     public string Sort { get; set; } = "name";
     public bool Descending { get; set; }

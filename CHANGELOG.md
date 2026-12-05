@@ -2,6 +2,8 @@
 
 ### v16.6.0 (in sviluppo)
 
+- **Ricerca giocatori:** filtro maschile, femminile o non determinato, basato sul settore registrato del club.
+
 - **Disponibilità giocatori:** la scheda mostra infortuni con rientro previsto e squalifiche registrate, in sola lettura.
 
 ### v16.5.0

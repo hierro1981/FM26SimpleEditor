@@ -74,7 +74,15 @@ def add_months(date, months):
     return dt.date(year, month, min(date.day, calendar.monthrange(year, month)[1]))
 
 
-def search_rows(rows, request, clock, attribute_reader=None, attribute_keys=()):
+def player_club_gender(row, club_genders):
+    current = club_genders.get(row.get("clubUid"))
+    owner = club_genders.get(row.get("ownerClubUid")) if row.get("onLoan") is True else None
+    if current and owner and current != owner:
+        return "unknown"
+    return current or owner or "unknown"
+
+
+def search_rows(rows, request, clock, attribute_reader=None, attribute_keys=(), club_genders=None):
     text = search_fold(str(request.get("text") or "").strip())
     exact_team = str(request.get("teamExact") or "").strip()
     contains_team = search_fold(str(request.get("teamContains") or "").strip())
@@ -85,6 +93,11 @@ def search_rows(rows, request, clock, attribute_reader=None, attribute_keys=()):
     def team_name(row):
         # Only confirmed loans change teams; an unknown owner stays unknown.
         return row.get("ownerTeam", "") if loan_team == "owner" and row["onLoan"] is True else row["team"]
+    gender = request.get("gender") or "all"
+    if gender not in {"all", "men", "women", "unknown"}:
+        raise ValueError("Invalid club gender filter")
+    if gender != "all" and club_genders is None:
+        club_genders = {}
     ranges = []
     for field, minimum, maximum in (("age", 0, 120), ("ca", 0, 255), ("pa", 0, 255), ("height", 100, 250)):
         low, high = request.get(field + "Min"), request.get(field + "Max")
@@ -139,6 +152,8 @@ def search_rows(rows, request, clock, attribute_reader=None, attribute_keys=()):
     metrics = {}
 
     def matches(row):
+        if gender != "all" and player_club_gender(row, club_genders) != gender:
+            return False
         if excluded_club is not None and excluded_club in (row.get("clubUid"), row.get("ownerClubUid")):
             return False
         team = team_name(row)
@@ -344,6 +359,7 @@ class PlayerStore:
                 self.attribute_offsets[key] = self.layout.attributes_offset + index
             for key in duplicates:
                 del self.attribute_offsets[key]
+            self.club_gender_cache = None
             self.availability_injuries = None
             self.birth_cache = {}
             self.league_cache = {}
@@ -358,6 +374,16 @@ class PlayerStore:
         except Exception:
             self.save.close()
             raise
+
+    def club_genders(self):
+        if self.club_gender_cache is None:
+            labels = {fmsave.ClubGender.MEN: "men", fmsave.ClubGender.WOMEN: "women"}
+            try:
+                self.club_gender_cache = {club.uid: labels[club.gender.label] for club in self.save.clubs()
+                                          if club.gender is not None and club.gender.label in labels}
+            except (fmsave.FmsaveError, OSError, ValueError):
+                self.club_gender_cache = {}
+        return self.club_gender_cache
 
     def search_attributes(self, uid, keys):
         pos = self.records.position_by_uid[uid]
@@ -626,7 +652,8 @@ def serve():
                 elif command == "inspect":
                     result = store.inspect(request.get("uid"), scaled(progress, 0, 95), request.get("includeAvailability") is True)
                 elif command == "search":
-                    result = search_rows(store.rows, request, store.save.info.game_date, store.search_attributes, store.attribute_offsets)
+                    genders = store.club_genders() if request.get("gender") in {"men", "women", "unknown"} else None
+                    result = search_rows(store.rows, request, store.save.info.game_date, store.search_attributes, store.attribute_offsets, genders)
                 elif command == "staff_recruitment":
                     result = read_staff_recruitment(store, request.get("clubUid"), scaled(progress, 0, 95))
                 elif command == "club_overview":

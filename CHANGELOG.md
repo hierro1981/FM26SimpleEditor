@@ -2,6 +2,8 @@
 
 ### v16.5.0 (in sviluppo)
 
+- **Salvataggio cumulativo:** modifica più giocatori e il saldo del club, poi scrivi tutto in una sola copia con **Salva modifiche**.
+
 - **Ricerca giocatori:** ordina per idoneità a un sottoruolo e combina più filtri per attributo sulla scala 1–20.
 - **Colonne:** scegli quali attributi mostrare e ordinare nell’elenco. La scelta resta salvata tra le sessioni.
 - **Migliori per tattica:** cerca alternative fuori dal club per lo slot selezionato, usando una fase o entrambe.

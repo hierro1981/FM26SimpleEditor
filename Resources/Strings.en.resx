@@ -2826,4 +2826,8 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="PlayerSearchExternal" xml:space="preserve"><value>Find players outside the club</value></data>
   <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Exclude players from my club</value></data>
   <data name="PlayerSearchBothHint" xml:space="preserve"><value>Searching both phases. Change the role to use a single phase.</value></data>
+  <data name="PendingChangesCount" xml:space="preserve"><value>Pending changes: {0}</value></data>
+  <data name="DiscardPendingChanges" xml:space="preserve"><value>Discard all pending changes?</value></data>
+  <data name="ResetPendingBalance" xml:space="preserve"><value>Reset balance</value></data>
+  <data name="PendingBalanceHint" xml:space="preserve"><value>The balance is written with the other changes when you select Save changes.</value></data>
 </root>

@@ -81,10 +81,15 @@ public sealed class OpenResult
     public List<PlayerRow> Players { get; set; } = [];
 }
 
-public sealed class SaveResult
+public sealed record PlayerEdit(uint Uid, uint? Id, int Ca, int Pa, bool ChangeBirth, string Birth,
+    int[] Attributes, int[] Positions);
+
+public sealed record ClubBalanceEdit(uint ClubUid, long ExpectedBalance, long Balance);
+
+public sealed class BatchSaveResult
 {
     public string Source { get; set; } = "";
-    public PlayerDetail Detail { get; set; } = new();
+    public List<PlayerDetail> Details { get; set; } = [];
 }
 
 public sealed class SearchResult
@@ -320,5 +325,3 @@ public sealed class ManagedSquadTeam
     public string? Name { get; set; }
     public string? TypeMethod { get; set; }
 }
-
-public sealed class ClubBalanceSaved { public string Source { get; set; } = ""; public long Balance { get; set; } }

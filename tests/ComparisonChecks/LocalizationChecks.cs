@@ -18,11 +18,13 @@ internal static class LocalizationChecks
             All(squad).OfType<TabControl>().First().SelectedIndex = 6; Application.DoEvents();
             var input = All(squad).OfType<NumericUpDown>().Single(n => n.Maximum == int.MaxValue);
             var button = All(squad).OfType<Button>().Single(b => b.Name == "SaveClubBalance");
-            check(input.Enabled && input.Value == 112036341 && button.Enabled, "current club balance initializes editable input");
+            check(input.Enabled && input.Value == 112036341 && !button.Enabled, "current club balance initializes editable input");
             bool requested = false;
-            squad.BalanceSaveRequested += (uid, old, value) => requested = uid == 2229 && old == 112036341 && value == 112037341;
-            input.Value += 1000; button.PerformClick();
-            check(requested, "balance save requests carry club identity, original and new values");
+            squad.BalanceChanged += (uid, old, value) => requested = uid == 2229 && old == 112036341 && value == 112037341;
+            input.Value += 1000;
+            check(requested && button.Enabled, "balance edits queue club identity, original and new values");
+            button.PerformClick();
+            check(input.Value == 112036341 && !button.Enabled, "resetting the draft restores the original balance");
             squad.SetData(new MySquadResult { Status = "ready", Clubs = [new ManagedSquad { ClubUid = 2229, ClubName = "Test" }] });
             check(!input.Enabled && !button.Enabled, "unreadable balances cannot be edited");
             host.Close();
@@ -231,6 +233,22 @@ internal static class LocalizationChecks
         check(editPanel.Enabled && saveButton.Enabled && edition.Text=="FM27","verified FM27 build enables copy editing without an experimental badge");
         setFormat.Invoke(englishMain,[new OpenResult { Game="FM26",Build="26.3.2+2329565",CanSave=true }]);
         check(edition.Text=="FM26","opening FM26 updates the game edition");
+        void EditCommand(string name, params object[] args) => typeof(MainForm).GetMethod(name, flags)!.Invoke(englishMain, args);
+        int Pending() => (int)typeof(MainForm).GetProperty("PendingCount", flags)!.GetValue(englishMain)!;
+        EditCommand("CapturePlayerEdit");
+        var secondPlayer = new PlayerDetail { Player = new PlayerRow { Uid = 100, Name = "Second", Ca = 90, Pa = 120 }, RawPa = 120 };
+        EditCommand("SetDetail", secondPlayer);
+        currentAbility.Value = 95;
+        check(Pending() == 2 && saveButton.Enabled, "the current edit and another player's draft both count towards the batch");
+        EditCommand("CapturePlayerEdit");
+        EditCommand("SetDetail", player);
+        EditCommand("RestorePlayerEdit");
+        check(currentAbility.Value == 101 && Pending() == 2, "reopening the first player restores its draft without duplicating it");
+        EditCommand("ResetEdits");
+        check(currentAbility.Value == 100 && Pending() == 1 && saveButton.Enabled, "resetting the open player preserves the other draft");
+        EditCommand("SetDetail", secondPlayer);
+        EditCommand("RestorePlayerEdit");
+        check(currentAbility.Value == 95 && Pending() == 1, "the other draft remains editable");
         L10n.SetLanguage("it");
     }
 }

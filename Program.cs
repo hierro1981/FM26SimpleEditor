@@ -120,6 +120,8 @@ public sealed class MainForm : Form
     private readonly Button advancedSearch = new() { Text = L10n.Get("PlayerSearchAdvanced"), AutoSize = true };
     private bool sortDescending;
     private PlayerDetail? detail;
+    private readonly Dictionary<uint, PlayerEdit> pendingPlayers = [];
+    private readonly Dictionary<uint, ClubBalanceEdit> pendingBalances = [];
     private int[] originalAttributes = [];
     private int[] originalPositions = [];
     private DateTime? gameDate;
@@ -169,7 +171,13 @@ public sealed class MainForm : Form
         mySquad.PlayerOpenRequested += async uid => await LoadPlayer(uid);
         mySquad.AddComparisonRequested += AddComparison;
         mySquad.QuickComparisonRequested += async (first, second) => await ComparePair(first, second);
-        mySquad.BalanceSaveRequested += async (uid, old, value) => await SaveClubBalance(uid, old, value);
+        mySquad.PendingBalance = uid => pendingBalances.TryGetValue(uid, out var edit) ? edit.Balance : null;
+        mySquad.BalanceChanged += (uid, old, value) =>
+        {
+            if (old == value) pendingBalances.Remove(uid);
+            else pendingBalances[uid] = new(uid, old, value);
+            Changed();
+        };
         mySquad.StaffRequested += async uid => await RefreshStaff(uid);
         mySquad.ClubOverviewRequested += async (uid, kind) => await RefreshClubOverview(uid, kind);
         mySquad.RecruitmentRequested += async uid => await RefreshStaffRecruitment(uid);
@@ -639,7 +647,7 @@ public sealed class MainForm : Form
     private async Task ComparePair(uint first, uint second)
     {
         if (busy || binding || first == second || !catalogByUid.ContainsKey(first) || !catalogByUid.ContainsKey(second) || !FinishEdits()) return;
-        // Reuse the normal loading/discard flow. Cancellation or loading failure must
+        // Reuse normal loading, preserving any pending changes. A loading failure must
         // never compare against whichever player happened to be open previously.
         await LoadPlayer(first);
         if (detail?.Player.Uid != first) return;
@@ -773,8 +781,9 @@ public sealed class MainForm : Form
             catalog = result.Players; catalogByUid = catalog.ToDictionary(player => player.Uid); file.Text = result.Source;
             SetFormat(result);
             gameDate = DateTime.TryParseExact(result.GameDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var clock) ? clock : null;
+            pendingPlayers.Clear(); pendingBalances.Clear();
             mySquadLoaded = false; mySquad.ClearForSave(true);
-            detail = null; originalAttributes = []; originalPositions = [];
+            UnsubscribeFields(); detail = null; originalAttributes = []; originalPositions = [];
             comparisonPool.Clear(); UpdatePoolLabel(); comparison.ClearCache(); historyPanel.ClearSources();
             identity.Text = L10n.Get("Text_3f8498e92e4b"); affiliation.Text = L10n.Get("Text_9a36d649406a");
             UpdatePlayerIdentity();
@@ -798,13 +807,14 @@ public sealed class MainForm : Form
     {
         if (busy || !catalogByUid.TryGetValue(uid, out var row)) return;
         if (detail?.Player.Uid == row.Uid) { ShowPlayerTab(modificationTab); return; }
-        if (!ConfirmDiscard()) return;
+        if (!FinishEdits()) return;
+        CapturePlayerEdit();
         SetBusy(true, L10n.Format("Text_0af5b1bce786", row.Name), determinate: true);
         try
         {
             var selected = await backend.Send<PlayerDetail>(new { command = "inspect", uid = row.Uid }, ReportProgress);
             ReportProgress(new BackendProgress { Percent = 98, Phase = L10n.Get("PlayerRendering") });
-            SetDetail(selected); ShowPlayerTab(modificationTab);
+            SetDetail(selected); RestorePlayerEdit(); ShowPlayerTab(modificationTab);
             progress.Value = 100; progressText.Text = "100%";
             state.Text = L10n.Format("Text_8bef81b4f3c8", row.Name);
         }
@@ -812,8 +822,15 @@ public sealed class MainForm : Form
         finally { SetBusy(false); Changed(); }
     }
 
+    private void UnsubscribeFields()
+    {
+        if (detail is not null)
+            foreach (var field in detail.Attributes.Concat(detail.Positions)) field.PropertyChanged -= FieldChanged;
+    }
+
     private void SetDetail(PlayerDetail selected)
     {
+        UnsubscribeFields();
         binding = true;
         selected.Player.ShowLoanOwner = loanTeam.SelectedIndex == 1;
         detail = selected; originalAttributes = PreviewMath.StoredOrder(selected.Attributes); originalPositions = PreviewMath.StoredOrder(selected.Positions);
@@ -883,15 +900,49 @@ public sealed class MainForm : Form
             (changeBirth.Checked && birth.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) != detail.Player.Birth);
     }
 
+    private int PendingCount => pendingPlayers.Count + pendingBalances.Count +
+        (detail is null ? 0 : (HasChanges() || attributes.IsCurrentCellDirty || positions.IsCurrentCellDirty ? 1 : 0)
+            - (pendingPlayers.ContainsKey(detail.Player.Uid) ? 1 : 0));
+
+    private void CapturePlayerEdit()
+    {
+        if (detail is null) return;
+        uint uid = detail.Player.Uid;
+        if (!HasChanges()) { pendingPlayers.Remove(uid); return; }
+        var date = birth.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        pendingPlayers[uid] = new(uid, detail.Player.Id, (int)ca.Value, (int)pa.Value,
+            changeBirth.Checked && date != detail.Player.Birth, date,
+            PreviewMath.StoredOrder(detail.Attributes), PreviewMath.StoredOrder(detail.Positions));
+    }
+
+    private void RestorePlayerEdit()
+    {
+        if (detail is null || !pendingPlayers.TryGetValue(detail.Player.Uid, out var edit)) return;
+        binding = true;
+        try
+        {
+            ca.Value = edit.Ca; pa.Value = edit.Pa;
+            foreach (var field in detail.Attributes) field.Value = edit.Attributes[field.Index];
+            foreach (var field in detail.Positions) field.Value = edit.Positions[field.Index];
+            changeBirth.Checked = edit.ChangeBirth;
+            if (edit.ChangeBirth) birth.Value = DateTime.ParseExact(edit.Birth, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            birth.Enabled = edit.ChangeBirth && detail.BirthEditable;
+            BindFields();
+        }
+        finally { binding = false; }
+    }
+
     private void Changed()
     {
         if (binding) return;
-        bool dirty = HasChanges() || attributes.IsCurrentCellDirty || positions.IsCurrentCellDirty;
-        save.Enabled = !busy && dirty && canSaveFormat; reset.Enabled = !busy && dirty;
+        bool playerDirty = HasChanges() || attributes.IsCurrentCellDirty || positions.IsCurrentCellDirty;
+        int pending = PendingCount;
+        bool dirty = pending > 0;
+        save.Enabled = !busy && dirty && canSaveFormat; reset.Enabled = !busy && playerDirty;
         view.Enabled = !busy && detail is not null;
         compareButton.Enabled = historyButton.Enabled = !busy && detail is not null;
         caMeter.Value = (int)ca.Value; paMeter.Value = pa.Value >= 0 ? (int)pa.Value : null;
-        changes.Text = file.Text.Length == 0 ? "" : dirty ? L10n.Get("Text_5f4c1937efd4") : L10n.Get("Text_01be256931b8");
+        changes.Text = file.Text.Length == 0 ? "" : dirty ? L10n.Format("PendingChangesCount", pending) : L10n.Get("Text_01be256931b8");
         changes.ForeColor = dirty ? Color.FromArgb(161, 99, 16) : Color.DimGray;
         Text = AppInfo.Title + (dirty ? " *" : "");
         attributes.Invalidate(); previewStale = true; RefreshPreview(); RefreshComparison();
@@ -902,13 +953,13 @@ public sealed class MainForm : Form
     private bool ConfirmDiscard()
     {
         if (!FinishEdits()) return false;
-        return !HasChanges() || MessageBox.Show(L10n.Get("Text_8fdbfdcebc3a"), L10n.Get("Text_4dba6a2f1b9f"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        return PendingCount == 0 || MessageBox.Show(L10n.Get("DiscardPendingChanges"), L10n.Get("Text_4dba6a2f1b9f"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
     private void ResetEdits()
     {
         if (detail is null) return;
-        attributes.CancelEdit(); positions.CancelEdit(); binding = true;
+        attributes.CancelEdit(); positions.CancelEdit(); pendingPlayers.Remove(detail.Player.Uid); binding = true;
         foreach (var field in detail.Attributes) field.Value = originalAttributes[field.Index];
         foreach (var field in detail.Positions) field.Value = originalPositions[field.Index];
         ca.Value = detail.Player.Ca; pa.Value = detail.RawPa; changeBirth.Checked = false;
@@ -927,53 +978,39 @@ public sealed class MainForm : Form
         emptyPreview.Visible = false; preview.Visible = true; preview.BringToFront(); previewStale = false;
     }
 
-    private async Task SaveClubBalance(uint uid, long old, long value)
-    {
-        if (busy || !ConfirmDiscard()) return;
-        using var dialog = new SaveFileDialog { Filter = L10n.Get("Text_b67eeb7fa174"), FileName = Path.GetFileNameWithoutExtension(file.Text) + "_finance.fm" };
-        if (dialog.ShowDialog() != DialogResult.OK) return;
-        ResetEdits();
-        SetBusy(true, L10n.Get("Text_55b0f70b6858"), determinate: true);
-        try
-        {
-            var result = await backend.Send<ClubBalanceSaved>(new { command = "save_balance", clubUid = uid, expectedBalance = old, balance = value, output = dialog.FileName }, ReportProgress);
-            file.Text = result.Source;
-            mySquadLoaded = false; mySquad.ClearForSave(true);
-            state.Text = L10n.Get("Text_514019445ab2");
-        }
-        catch (Exception exc) { Error(L10n.Get("Text_9b6ca71eb272"), exc); }
-        finally { SetBusy(false); Changed(); }
-        await RefreshMySquad();
-    }
-
     private async Task SaveFile()
     {
-        if (busy || !canSaveFormat || detail is null || !FinishEdits() || !HasChanges()) return;
+        if (busy || !canSaveFormat || !FinishEdits() || PendingCount == 0) return;
+        CapturePlayerEdit();
         using var dialog = new SaveFileDialog { Filter = L10n.Get("Text_b67eeb7fa174"), FileName = Path.GetFileNameWithoutExtension(file.Text) + L10n.Get("ModifiedSuffix"), InitialDirectory = Path.GetDirectoryName(file.Text), OverwritePrompt = true };
         if (dialog.ShowDialog() != DialogResult.OK) return;
+        bool refreshSquad = tabs.SelectedTab == mySquadTab;
         SetBusy(true, L10n.Get("Text_fd2a169c6549"), determinate: true);
         try
         {
-            var result = await backend.Send<SaveResult>(new
+            var result = await backend.Send<BatchSaveResult>(new
             {
-                command = "save", uid = detail.Player.Uid, id = detail.Player.Id,
-                ca = (int)ca.Value, pa = (int)pa.Value, changeBirth = changeBirth.Checked,
-                birth = birth.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                attributes = PreviewMath.StoredOrder(detail.Attributes), positions = PreviewMath.StoredOrder(detail.Positions), output = dialog.FileName
+                command = "save_changes", players = pendingPlayers.Values.ToArray(), balances = pendingBalances.Values.ToArray(),
+                output = dialog.FileName
             }, ReportProgress);
             file.Text = result.Source;
-            result.Detail.Player.ShowLoanOwner = loanTeam.SelectedIndex == 1;
-            int at = catalog.FindIndex(player => player.Uid == result.Detail.Player.Uid);
-            if (at >= 0) catalog[at] = result.Detail.Player;
-            catalogByUid[result.Detail.Player.Uid] = result.Detail.Player;
-            comparison.ClearCache(); mySquadLoaded = false;
-            SetDetail(result.Detail);
+            pendingPlayers.Clear(); pendingBalances.Clear();
+            foreach (var saved in result.Details)
+            {
+                saved.Player.ShowLoanOwner = loanTeam.SelectedIndex == 1;
+                int at = catalog.FindIndex(player => player.Uid == saved.Player.Uid);
+                if (at >= 0) catalog[at] = saved.Player;
+                catalogByUid[saved.Player.Uid] = saved.Player;
+                if (detail?.Player.Uid == saved.Player.Uid) SetDetail(saved);
+            }
+            comparison.ClearCache(); mySquadLoaded = false; mySquad.ClearForSave(true);
             progress.Value = 100; progressText.Text = "100%";
             state.Text = L10n.Get("Text_6aef1e9c089a");
             MessageBox.Show(L10n.Format("Text_a6cc4366541a", result.Source), L10n.Get("Text_514019445ab2"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception exc) { Error(L10n.Get("Text_9b6ca71eb272"), exc); }
         finally { SetBusy(false); RefreshSearch(); Changed(); }
+        if (refreshSquad) await RefreshMySquad();
     }
 
     private void ReportProgress(BackendProgress update)

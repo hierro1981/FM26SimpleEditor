@@ -1206,4 +1206,8 @@
   <data name="PlayerSearchExternal" xml:space="preserve"><value>Spieler außerhalb des Vereins suchen</value></data>
   <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Spieler meines Vereins ausschließen</value></data>
   <data name="PlayerSearchBothHint" xml:space="preserve"><value>Suche in beiden Phasen. Rolle wechseln, um nur eine Phase zu nutzen.</value></data>
+  <data name="PendingChangesCount" xml:space="preserve"><value>Ausstehende Änderungen: {0}</value></data>
+  <data name="DiscardPendingChanges" xml:space="preserve"><value>Alle ausstehenden Änderungen verwerfen?</value></data>
+  <data name="ResetPendingBalance" xml:space="preserve"><value>Kontostand zurücksetzen</value></data>
+  <data name="PendingBalanceHint" xml:space="preserve"><value>Der Kontostand wird zusammen mit den anderen Änderungen über Änderungen speichern gespeichert.</value></data>
 </root>

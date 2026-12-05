@@ -1,4 +1,4 @@
-def rewrite(source, output, raw, original_index, progress=None):
+def rewrite(source, output, raw, original_index, progress=None, verify_copy=None):
     """Rebuild the archive and every manifest entry, including nested directories."""
     from operation_progress import report
     import os
@@ -118,6 +118,9 @@ def rewrite(source, output, raw, original_index, progress=None):
         if len(result_records) != len(records) or checked_trailer != trailer_raw:
             raise ValueError("Verifica completa dell'indice salvato fallita")
         report(progress, 99, "Conferma della copia verificata")
+        if verify_copy is not None:
+            del parts, result_blob, blob, new_frame, chunks
+            verify_copy(Path(temp_name))
         os.replace(temp_name, target)
         report(progress, 100, "Archivio ricostruito e verificato")
     finally:

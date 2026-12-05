@@ -32,7 +32,7 @@ internal static class ClubOverviewChecks
         check(finance.Rows.Count == 2 && (long)finance.Rows[0].Cells["FinanceNet"].Value! == 35L,
             "monthly finance grid orders months newest first and preserves numeric values");
         var save = All(squad).OfType<Button>().Single(b => b.Name == "SaveClubBalance");
-        check(save.Enabled, "the current balance remains editable when reading history");
+        check(!save.Enabled && All(squad).OfType<NumericUpDown>().Single(n => n.Maximum == int.MaxValue).Enabled, "the balance remains editable when reading history");
 
         views.SelectedIndex = 7;
         check(requests.SequenceEqual(new[] { "finance", "training" }), "training assignments load on demand");
@@ -67,7 +67,7 @@ internal static class ClubOverviewChecks
     private static void CheckTranslations(Action<bool, string> check)
     {
         var resources = new System.Resources.ResourceManager("FM26SimpleEditor.Resources.Strings", typeof(L10n).Assembly);
-        string[] context = ["ClubFinancesTab", "ClubBalance", "SaveClubBalance", "StaffFirstTeam",
+        string[] context = ["ClubFinancesTab", "ClubBalance", "ResetPendingBalance", "PendingBalanceHint", "StaffFirstTeam",
             "StaffSubteamSlot", "StaffAdditionalSquad", "StaffSecondaryJob", "StaffUnmappedJob",
             "StaffJobPreferenceScore", "StaffJobPreferences", "StaffJobPreferencesNote", "RecruitJobPreference",
             "PlanAttributeComparison", "StaffCoachingEstimate", "Backend_ClubFinanceHistory", "Backend_ClubTrainingAssignments",

@@ -2826,4 +2826,8 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="PlayerSearchExternal" xml:space="preserve"><value>Cerca alternative fuori rosa</value></data>
   <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Escludi i giocatori del mio club</value></data>
   <data name="PlayerSearchBothHint" xml:space="preserve"><value>Ricerca su entrambe le fasi. Cambia ruolo per usare una sola fase.</value></data>
+  <data name="PendingChangesCount" xml:space="preserve"><value>Modifiche in sospeso: {0}</value></data>
+  <data name="DiscardPendingChanges" xml:space="preserve"><value>Scartare tutte le modifiche in sospeso?</value></data>
+  <data name="ResetPendingBalance" xml:space="preserve"><value>Ripristina saldo</value></data>
+  <data name="PendingBalanceHint" xml:space="preserve"><value>Il saldo modificato verrà scritto insieme alle altre modifiche con Salva modifiche.</value></data>
 </root>

@@ -278,7 +278,7 @@ def history(store, request):
 
 
 class PlayerStore:
-    def __init__(self, source, progress=None):
+    def __init__(self, source, progress=None, build_catalog=True):
         report(progress, 0, "Lettura intestazione e indice del salvataggio")
         self.path = Path(source).resolve()
         self.save = fmsave.open(self.path)
@@ -313,7 +313,7 @@ class PlayerStore:
             self.league_tables_cache = None
             self.rows = []
             total = len(self.players)
-            for done, player in enumerate(self.players, 1):
+            for done, player in enumerate(self.players if build_catalog else (), 1):
                 self.rows.append(player_row(player, self.save.info.game_date))
                 if done % 1000 == 0 or done == total:
                     report(progress, 72 + 27*done/max(1,total), "Preparazione catalogo giocatori", done, total, "giocatori")
@@ -425,7 +425,7 @@ class PlayerStore:
         return dict(player=player_row(player, self.save.info.game_date), attributes=attributes, positions=positions,
                     birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
 
-    def save_balance(self, request, progress=None):
+    def balance_patch(self, request, data):
         from fmsave.readers.finances import find_finance_layouts, locate_finance_chain, _inspect_sponsor_chain, read_current_balance
         from fmsave.readers.clubs import own_record_spans
         from fmsave._layouts import ClubRecordLayout
@@ -454,33 +454,10 @@ class PlayerStore:
         at = sponsor.suffix_start + layouts.sponsors.balance_offset
         if not span.record_start <= at <= span.record_end - 4 or struct.unpack_from('<i', self.raw, at)[0] != current:
             raise ValueError('Finance field mismatch')
-        target = Path(request['output']).resolve()
-        if target == self.path:
-            raise ValueError('Choose a new copy name')
-        st = self.path.stat()
-        if st.st_size != self.index.fingerprint.file_size or st.st_mtime_ns != self.index.fingerprint.mtime_ns:
-            raise ValueError('Source file changed')
-        data = bytearray(self.raw)
         struct.pack_into('<i', data, at, value)
-        rewrite(self.path, target, data, self.index, scaled(progress, 0, 70))
-        verified = PlayerStore(target, scaled(progress, 70, 95))
-        try:
-            if verified.raw != bytes(data):
-                raise ValueError('Saved database differs from the expected copy')
-            club = [m for m in verified.save.managed_clubs() if m.club_uid == uid]
-            if len(club) != 1 or club[0].balance != value:
-                raise ValueError('Saved balance verification failed')
-            for section in self.index.sections:
-                if section != 'game_db' and read_section(self.index, section) != read_section(verified.index, section):
-                    raise ValueError('Unrelated section changed: ' + section)
-        except Exception:
-            verified.close()
-            raise
-        return verified, dict(source=str(target), balance=value)
+        return uid, value
 
-    def save_player(self, request, progress=None):
-        require_writable(self.save.info)
-        report(progress, 0, "Controllo dei dati modificati")
+    def player_patch(self, request, data):
         player = self.player(request.get("uid"))
         expected_id = request.get("id")
         if expected_id is not None:
@@ -498,15 +475,6 @@ class PlayerStore:
                 raise ValueError(f"Numero di valori non valido: {label}")
             for value in values:
                 integer(value, 1, upper, label)
-        target = Path(request["output"]).resolve()
-        if target == self.path:
-            raise ValueError("Scegli un nuovo nome per la copia modificata")
-        fingerprint = self.index.fingerprint
-        status = self.path.stat()
-        if status.st_size != fingerprint.file_size or status.st_mtime_ns != fingerprint.mtime_ns:
-            raise ValueError("Il salvataggio e' cambiato sul disco: aprilo nuovamente")
-        report(progress, 2, "Applicazione delle modifiche alla copia del database")
-        data = bytearray(self.raw)
         start, _ = self.offsets(player)
         new_birth = player.birth_date
         if request.get("changeBirth", False):
@@ -524,23 +492,74 @@ class PlayerStore:
         struct.pack_into("<h", data, start+self.layout.potential_ability_offset, potential)
         data[start+self.layout.attributes_offset:start+self.layout.attributes_offset+self.layout.attribute_count] = bytes(attributes)
         data[start+self.layout.ratings_offset:start+self.layout.ratings_offset+self.layout.ratings_count] = bytes(positions)
-        rewrite(self.path, target, data, self.index, scaled(progress, 3, 68))
-        report(progress, 68, "Riapertura e controllo della copia salvata")
-        verified = PlayerStore(target, scaled(progress, 68, 93))
-        try:
-            confirmed = verified.player(player.uid)
-            report(progress, 94, "Verifica del giocatore e dei campi salvati")
-            detail = verified.inspect(player.uid)
-            if (confirmed.unique_id != player.unique_id or confirmed.birth_date != new_birth or
-                confirmed.ability.current != current or detail["rawPa"] != potential or
-                [field["value"] for field in detail["attributes"]] != attributes or
-                [field["value"] for field in detail["positions"]] != positions):
-                raise ValueError("Verifica del giocatore salvato non riuscita")
-        except Exception:
-            verified.close()
-            raise
+        return player, new_birth, current, potential, attributes, positions
+
+    def save_changes(self, request, progress=None):
+        require_writable(self.save.info)
+        players = request.get("players", [])
+        balances = request.get("balances", [])
+        if not isinstance(players, list) or not isinstance(balances, list) or not (players or balances):
+            raise ValueError("No changes to save")
+        seen_players, seen_clubs = set(), set()
+        for edits, key, seen in ((players, "uid", seen_players), (balances, "clubUid", seen_clubs)):
+            for edit in edits:
+                if not isinstance(edit, dict):
+                    raise ValueError("Invalid change")
+                uid = integer(edit.get(key), 0, 4294967295, key)
+                if uid in seen:
+                    raise ValueError("Duplicate change")
+                seen.add(uid)
+        target = Path(request["output"]).resolve()
+        if target == self.path:
+            raise ValueError("Scegli un nuovo nome per la copia modificata")
+        fingerprint = self.index.fingerprint
+        status = self.path.stat()
+        if status.st_size != fingerprint.file_size or status.st_mtime_ns != fingerprint.mtime_ns:
+            raise ValueError("Il salvataggio e' cambiato sul disco: aprilo nuovamente")
+
+        report(progress, 2, "Applicazione delle modifiche alla copia del database")
+        data = bytearray(self.raw)
+        player_checks = [self.player_patch(edit, data) for edit in players]
+        balance_checks = dict(self.balance_patch(edit, data) for edit in balances)
+        details = []
+
+        def verify(path):
+            report(progress, 68, "Riapertura e controllo della copia salvata")
+            staged = PlayerStore(path, scaled(progress, 68, 82), build_catalog=False)
+            try:
+                if staged.raw != data:
+                    raise ValueError("Saved database differs from the expected copy")
+                if balance_checks:
+                    actual = {m.club_uid: m.balance for m in staged.save.managed_clubs()}
+                    if any(actual.get(uid) != value for uid, value in balance_checks.items()):
+                        raise ValueError("Saved balance verification failed")
+                report(progress, 83, "Verifica del giocatore e dei campi salvati")
+                for player, new_birth, current, potential, attributes, positions in player_checks:
+                    confirmed = staged.player(player.uid)
+                    detail = staged.inspect(player.uid)
+                    if (confirmed.unique_id != player.unique_id or confirmed.birth_date != new_birth or
+                        confirmed.ability.current != current or detail["rawPa"] != potential or
+                        [field["value"] for field in detail["attributes"]] != attributes or
+                        [field["value"] for field in detail["positions"]] != positions):
+                        raise ValueError("Verifica del giocatore salvato non riuscita")
+                    details.append(detail)
+            finally:
+                staged.close()
+
+        # Verify the full batch on a temporary archive before replacing the output.
+        rewrite(self.path, target, data, self.index, scaled(progress, 3, 68), verify_copy=verify)
+        del data
+        verified = PlayerStore(target, scaled(progress, 85, 98))
         report(progress, 99, "Tutti i controlli della copia sono completati")
-        return verified, dict(source=str(target), detail=detail)
+        return verified, dict(source=str(target), details=details)
+
+    def save_player(self, request, progress=None):
+        verified, result = self.save_changes(dict(output=request["output"], players=[request]), progress)
+        return verified, dict(source=result["source"], detail=result["details"][0])
+
+    def save_balance(self, request, progress=None):
+        verified, result = self.save_changes(dict(output=request["output"], balances=[request]), progress)
+        return verified, dict(source=result["source"], balance=request["balance"])
 
 
 def serve():
@@ -550,7 +569,7 @@ def serve():
             try:
                 request = json.loads(line)
                 command = request.get("command")
-                progress = ProgressReporter() if command in {"open", "save", "save_balance", "inspect", "my_squad", "my_staff", "my_tactics", "staff_recruitment", "club_overview"} else None
+                progress = ProgressReporter() if command in {"open", "save", "save_balance", "save_changes", "inspect", "my_squad", "my_staff", "my_tactics", "staff_recruitment", "club_overview"} else None
                 if command == "open":
                     new_store = PlayerStore(request["source"], scaled(progress, 0, 95))
                     if store is not None:
@@ -577,6 +596,10 @@ def serve():
                     result = read_my_squad(store, scaled(progress, 0, 95))
                 elif command == "history":
                     result = history(store, request)
+                elif command == "save_changes":
+                    new_store, result = store.save_changes(request, progress)
+                    store.close()
+                    store = new_store
                 elif command == "save_balance":
                     new_store, result = store.save_balance(request, progress)
                     store.close()

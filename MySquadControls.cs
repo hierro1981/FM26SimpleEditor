@@ -49,7 +49,18 @@ public sealed class MySquadPanel : UserControl
     private bool descending;
     public event Action<uint>? StaffRequested;
     public event Action<uint, string>? ClubOverviewRequested;
-    public event Action<uint, long, long>? BalanceSaveRequested;
+    public event Action<uint, long, long>? BalanceChanged;
+    public Func<uint, long?>? PendingBalance { get; set; }
+    private bool bindingBalance;
+    private void ChangeBalance()
+    {
+        if (!bindingBalance && SelectedClub is { Balance: long old } c)
+        {
+            long value = (long)balanceValue.Value;
+            BalanceChanged?.Invoke(c.ClubUid, old, value);
+            balanceSave.Enabled = old != value;
+        }
+    }
     private readonly NumericUpDown balanceValue = new() { Minimum = int.MinValue, Maximum = int.MaxValue, ThousandsSeparator = true, Width = 155 };
     private readonly Button balanceSave = new() { Name = "SaveClubBalance", AutoSize = true };
     public event Action<uint>? RecruitmentRequested;
@@ -86,7 +97,8 @@ public sealed class MySquadPanel : UserControl
         reload.Click += (_, _) => ReloadRequested?.Invoke(); selection.Controls.Add(reload, 2, 0);
         var squadFilters = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = Padding.Empty };
         squadFilters.Controls.AddRange([scope, includeLoans]);
-        balanceSave.Click += (_, _) => { if (SelectedClub is { Balance: long old } c) BalanceSaveRequested?.Invoke(c.ClubUid, old, (long)balanceValue.Value); };
+        balanceValue.ValueChanged += (_, _) => ChangeBalance();
+        balanceSave.Click += (_, _) => { if (SelectedClub?.Balance is long old) balanceValue.Value = old; };
         root.Controls.Add(selection, 0, 0); root.Controls.Add(squadFilters, 0, 1); root.Controls.Add(status, 0, 2);
         var tabs = views;
         var listTab = new TabPage(L10n.Get("MySquadRoster")); var roleTab = new TabPage(L10n.Get("MySquadBest"));
@@ -302,9 +314,18 @@ public sealed class MySquadPanel : UserControl
     private void RefreshView()
     {
         balance.Text = L10n.Format("ClubBalance", SelectedClub?.Balance?.ToString("N0", L10n.Culture) ?? "—");
-        balanceSave.Text = L10n.Get("SaveClubBalance");
-        balanceValue.Enabled = balanceSave.Enabled = SelectedClub?.Balance is not null;
-        balanceValue.Value = Math.Clamp((decimal)(SelectedClub?.Balance ?? 0), balanceValue.Minimum, balanceValue.Maximum);
+        balanceSave.Text = L10n.Get("ResetPendingBalance");
+        roleTips.SetToolTip(balanceValue, L10n.Get("PendingBalanceHint"));
+        var current = SelectedClub?.Balance;
+        long? pending = SelectedClub is { } clubInfo ? PendingBalance?.Invoke(clubInfo.ClubUid) : null;
+        bindingBalance = true;
+        try
+        {
+            balanceValue.Enabled = current.HasValue;
+            balanceSave.Enabled = pending.HasValue;
+            balanceValue.Value = Math.Clamp((decimal)(pending ?? current ?? 0), balanceValue.Minimum, balanceValue.Maximum);
+        }
+        finally { bindingBalance = false; }
         status.Text = !hasSave ? L10n.Get("MySquadOpen") : data.Status == "unavailable" ? L10n.Format("MySquadUnavailable", data.Error ?? "—") :
             data.Status != "ready" ? L10n.Get("MySquadNone") : "";
         status.Visible = status.Text.Length > 0;

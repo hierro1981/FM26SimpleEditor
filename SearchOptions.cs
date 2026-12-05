@@ -80,7 +80,7 @@ public sealed class SearchOptions : UserControl
         gender.Items.AddRange([new Choice("all", L10n.Get("Text_7f65ef4af637")), new Choice("men", L10n.Get("SearchGenderMen")),
             new Choice("women", L10n.Get("SearchGenderWomen")), new Choice("unknown", L10n.Get("SearchGenderUnknown"))]);
         contract.SelectedIndex = foot.SelectedIndex = loan.SelectedIndex = gender.SelectedIndex = 0;
-        cards.Controls.AddRange([age, role, Card(L10n.Get("SearchGenderTitle"), gender), ca, pa, Card(L10n.Get("Text_725424c55624"), contract, 260), height, growth, Card(L10n.Get("Text_ceaf655a3ef2"), foot), Card(L10n.Get("Text_c4ff98018ca7"), loan)]);
+        cards.Controls.AddRange([age, role, Card(L10n.Get("SearchGenderTitle"), gender, 175), ca, pa, Card(L10n.Get("Text_725424c55624"), contract, 260), height, growth, Card(L10n.Get("Text_ceaf655a3ef2"), foot), Card(L10n.Get("Text_c4ff98018ca7"), loan, 220)]);
         Controls.Add(cards);
         tips.SetToolTip(growth, L10n.Get("Text_5764e89cef6f"));
         tips.SetToolTip(pa, L10n.Get("Text_0af945bd4a9b"));

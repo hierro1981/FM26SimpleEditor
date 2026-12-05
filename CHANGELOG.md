@@ -1,6 +1,6 @@
 # Changelog
 
-### v16.5.0 (in sviluppo)
+### v16.5.0
 
 - **Salvataggio cumulativo:** modifica più giocatori e il saldo del club, poi scrivi tutto in una sola copia con **Salva modifiche**.
 

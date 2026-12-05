@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.4.0
+# FM Simple Editor · v16.5.0
 
 [![Total downloads](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ A free **Football Manager 26 and 27** editor for Windows. Open a save, find a pl
 
 ## FM26 and FM27 compatibility
 
-FM Simple Editor **16.4.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
+FM Simple Editor **16.5.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 
@@ -33,17 +33,19 @@ At startup, the editor checks Python and its required libraries. It offers Pytho
 
 1. Open a **copy of a working local save** with **Open save**.
 2. Search for a player and double-click the result.
-3. Edit the player’s data and check **In-game preview**.
+3. Edit the player’s data and check **In-game preview**. You can then edit other players without saving each one separately.
 4. Choose **Save changes** and a name for the new `.fm` copy.
 5. Load the copy in Football Manager to check the result.
 
-The new copy becomes the working file: later changes retain earlier saved edits. The editor alerts you to unsaved changes before switching player or file.
+The new copy becomes the working file: later changes retain earlier saved edits. Player and club balance edits stay pending until you select **Save changes**. The toolbar shows the count; opening another file or closing the editor prompts you before discarding them.
 
 ## What you can do
 
 ### Find and edit players
 
 Search by name, club, public ID or internal ID. Team filtering accepts part of a name, such as `tri`. Combine filters for age, position and familiarity, CA, PA, contract and expiry, height, preferred foot, loan status and potential growth.
+
+**Role, attributes and columns…** lets you combine thresholds on the 1–20 scale (for example, Acceleration ≥ 14 and Decisions ≥ 12), rank players by estimated fit for a tactical role, and add sortable attribute columns. Your column choices are remembered.
 
 Loan players are highlighted. Choose whether to list them under their playing club or parent club. Columns can be sorted and resized. Search covers the entire save and displays up to 2,500 results at a time; narrow the filters when there are more matches.
 
@@ -63,7 +65,7 @@ Players can also be added to the comparison list; every opened player is added a
 
 - **Squad list:** initially sorted by position, then current ability.
 - **Best by position:** select a position and tactical role to see a configurable number of candidates (10 by default). **Ctrl/Shift+click** on the pitch requests two positions; a second selector also supports different roles in the same position.
-- **Best by tactic:** choose a first-team tactic and a slot on the paired pitches. Assess candidates for in possession, out of possession or both, using the tactic’s actual roles. The squad filter also applies to these recommendations.
+- **Best by tactic:** choose a first-team tactic and a slot on the paired pitches. Assess candidates for in possession, out of possession or both, using the tactic’s actual roles. The squad filter also applies to these recommendations. **Find players outside the club** opens a search for the selected slot and excludes players from your club.
 - **Staff:** view readable jobs, identity, contracts, ability, personality, preferences and additional professional attributes on a 1–20 scale. You can also search by job. This is read only; “category” indicates that the specific title is not decoded yet.
 
 Recommendations require complete data and sufficient familiarity in every requested position. Selecting both phases requires players to cover both. An unrecognised role does not produce a generic recommendation in its place.
@@ -98,6 +100,12 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - Creating players, moving them between clubs, editing staff or tactics, and live editing are not available.
 
 ## Changes, newest first
+
+### v16.5.0
+
+- **Batch saving:** edit multiple players and the club balance, then save them together in one copy.
+- **Player search:** rank by tactical role fit, filter attributes on the 1–20 scale and customise columns.
+- **Best by tactic:** find players outside the club for the selected slot.
 
 ### v16.4.0
 

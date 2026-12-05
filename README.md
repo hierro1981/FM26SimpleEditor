@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.4.0
+# FM Simple Editor · v16.5.0
 
 [![Download totali](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ Editor gratuito per **Football Manager 26 e 27** su Windows. Apri un salvataggio
 
 ## Compatibilità FM26 e FM27
 
-FM Simple Editor **16.4.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
+FM Simple Editor **16.5.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
 
 **La mia squadra → Finanze** permette di consultare e modificare il saldo corrente del club nella valuta base del salvataggio. I budget per trasferimenti e stipendi non sono modificabili. Le modifiche vengono salvate in un nuovo file, così puoi conservare l’originale.
 
@@ -33,17 +33,19 @@ All’avvio l’editor controlla Python e le librerie necessarie: propone l’in
 
 1. Apri una **copia di un salvataggio locale funzionante** con **Apri salvataggio**.
 2. Cerca un giocatore e aprilo con un doppio clic.
-3. Modifica i dati nella scheda **Modifica giocatore**; controlla il risultato in **Anteprima nel gioco**.
+3. Modifica i dati nella scheda **Modifica giocatore** e controlla il risultato in **Anteprima nel gioco**. Puoi poi aprire e modificare altri giocatori senza salvare ogni volta.
 4. Premi **Salva modifiche** e scegli il nome della nuova copia `.fm`.
 5. Carica la copia in Football Manager per verificare il risultato.
 
-La nuova copia diventa il file di lavoro: le modifiche successive mantengono quelle già salvate. L’editor segnala i cambiamenti non salvati prima di cambiare giocatore o file.
+La nuova copia diventa il file di lavoro: le modifiche successive mantengono quelle già salvate. Le modifiche ai giocatori e al saldo del club restano in sospeso fino a **Salva modifiche**. Il contatore nella barra indica quante sono; se apri un altro file o chiudi l’editor, ti viene chiesto se vuoi scartarle.
 
 ## Cosa puoi fare
 
 ### Cercare e modificare giocatori
 
 Cerca per nome, squadra, ID pubblico o ID interno. Il filtro delle squadre accetta anche una parte del nome, per esempio `tri`. Puoi combinare filtri per età, posizione e familiarità, CA, PA, contratto e scadenza, altezza, piede, prestito e margine di crescita.
+
+**Ruolo, attributi e colonne…** permette di combinare soglie sulla scala 1–20 (per esempio Accelerazione ≥ 14 e Decisioni ≥ 12), ordinare per idoneità stimata a un ruolo tattico e scegliere quali attributi mostrare come colonne ordinabili. Le colonne scelte vengono ricordate.
 
 I giocatori in prestito sono evidenziati; puoi mostrarli sotto la squadra in cui giocano oppure sotto quella proprietaria. Le colonne si possono ordinare e ridimensionare. La ricerca considera l’intero salvataggio e mostra fino a 2.500 risultati alla volta: restringi i filtri se ne trovi di più.
 
@@ -63,7 +65,7 @@ Puoi anche aggiungere giocatori all’elenco di confronto; ogni giocatore aperto
 
 - **Rosa:** elenco ordinato inizialmente per posizione e abilità attuale.
 - **Migliori per posizione:** seleziona posizione e sottoruolo per vedere un numero configurabile di candidati (10 predefiniti). Con **Ctrl/Shift+clic** sul campo puoi richiedere due posizioni; un secondo selettore permette anche due sottoruoli differenti nella stessa posizione.
-- **Migliori per tattica:** scegli una tattica della prima squadra e uno slot nei campi affiancati. Valuta i candidati per la fase in possesso, non in possesso o entrambe, con i sottoruoli effettivi della tattica. Il filtro della rosa si applica anche a questi suggerimenti.
+- **Migliori per tattica:** scegli una tattica della prima squadra e uno slot nei campi affiancati. Valuta i candidati per la fase in possesso, non in possesso o entrambe, con i sottoruoli effettivi della tattica. Il filtro della rosa si applica anche a questi suggerimenti. **Cerca alternative fuori rosa** apre la ricerca per lo slot selezionato, escludendo i giocatori del tuo club.
 - **Staff:** consulta incarichi, identità, contratti, abilità, personalità, preferenze e attributi professionali aggiuntivi su scala 1–20, dove leggibili. Puoi cercare anche per incarico. È una vista in sola lettura; «categoria» segnala quando non è ancora riconosciuta la qualifica specifica.
 
 I suggerimenti richiedono dati completi e una familiarità sufficiente nelle posizioni richieste. Quando scegli entrambe le fasi, un giocatore deve poter ricoprire entrambe. Un ruolo non riconosciuto non produce una raccomandazione generica al suo posto.
@@ -100,6 +102,12 @@ In **Opzioni → Verifica aggiornamenti all’avvio**, puoi attivare o disattiva
 ## Storico delle release
 
 Le voci seguenti descrivono le funzionalità al momento di ciascun rilascio; per il supporto attuale consulta la sezione di compatibilità iniziale.
+
+### v16.5.0
+
+- **Salvataggio cumulativo:** modifica più giocatori e il saldo del club e salvali in una sola copia.
+- **Ricerca giocatori:** ordina per sottoruolo, filtra per attributi su scala 1–20 e personalizza le colonne.
+- **Migliori per tattica:** cerca alternative fuori rosa per lo slot selezionato.
 
 ### v16.4.0
 

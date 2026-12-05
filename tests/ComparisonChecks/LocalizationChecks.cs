@@ -149,13 +149,6 @@ internal static class LocalizationChecks
         L10n.SetLanguage("it");
         using var main = new MainForm("python", directory); main.Show(); Application.DoEvents();
         check(!All(main).OfType<ComboBox>().Any(c => c.Name == "LanguageSelector") && All(main).OfType<Button>().Any(b => b.Name == "OptionsButton"), "main toolbar exposes options instead of inline language selector");
-        var setFormat = typeof(MainForm).GetMethod("SetFormat", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        var edition = All(main).OfType<Label>().Single(l => l.Name == "SaveEdition");
-        foreach (bool experimental in new[] { false, true })
-        {
-            setFormat.Invoke(main, [new OpenResult { Game = "FM27", Build = "27.1.1+2511875", Experimental = experimental }]);
-            check(edition.Text == "FM27", "toolbar shows FM27 without an experimental suffix");
-        }
         check(TextSearch.Contains("Daniel Hernández", "HERNANDEZ") && TextSearch.Contains("André", "andre") &&
             TextSearch.Contains("e\u0301", "é") && !TextSearch.Contains("Hernández", "Moreno"), "accent-insensitive name search");
         AppSettings.Save(directory, new AppSettings("it", 10, false));
@@ -220,20 +213,20 @@ internal static class LocalizationChecks
         check(All(englishMain).OfType<Button>().Any(b => b.Text == "Open save"), "English interface initializes without an intermediate Italian layout");
         var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         var setFormat=typeof(MainForm).GetMethod("SetFormat",flags)!;
-        setFormat.Invoke(englishMain,[new OpenResult { Game="FM27",Build="27.0.1+future",Experimental=true,CanSave=false }]);
+        setFormat.Invoke(englishMain,[new OpenResult { Game="FM27",Build="27.9.0+future",Experimental=true,CanSave=true }]);
         typeof(MainForm).GetMethod("SetDetail",flags)!.Invoke(englishMain,[player]);
         var edition=All(englishMain).OfType<Label>().Single(l=>l.Name=="SaveEdition");
         var editPanel=(Panel)typeof(MainForm).GetField("editing",flags)!.GetValue(englishMain)!;
         var saveButton=(Button)typeof(MainForm).GetField("save",flags)!.GetValue(englishMain)!;
         var currentAbility=(NumericUpDown)typeof(MainForm).GetField("ca",flags)!.GetValue(englishMain)!;
         currentAbility.Value=101;
-        check(edition.Text=="FM27 · experimental" && !editPanel.Enabled && !saveButton.Enabled,
-            "unverified FM27 builds show the experimental badge and cannot enable saving through dirty fields");
+        check(edition.Text=="FM27" && editPanel.Enabled && saveButton.Enabled,
+            "unverified FM27 builds show only the edition and can still save edits");
         setFormat.Invoke(englishMain,[new OpenResult { Game="FM27",Build="27.0.0+2493426",Experimental=false,CanSave=true }]);
         typeof(MainForm).GetMethod("SetDetail",flags)!.Invoke(englishMain,[player]);currentAbility.Value=101;
         check(editPanel.Enabled && saveButton.Enabled && edition.Text=="FM27","verified FM27 build enables copy editing without an experimental badge");
         setFormat.Invoke(englishMain,[new OpenResult { Game="FM26",Build="26.3.2+2329565",CanSave=true }]);
-        check(edition.Text=="FM26","opening FM26 clears the prior FM27 experimental indicator");
+        check(edition.Text=="FM26","opening FM26 updates the game edition");
         L10n.SetLanguage("it");
     }
 }

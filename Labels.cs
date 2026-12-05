@@ -60,6 +60,7 @@ public static class Labels
         ["right_foot"] = "feet",
     };
     private static readonly HashSet<string> Positions = new(StringComparer.Ordinal) { "GK", "SW", "DL", "DC", "DR", "DM", "ML", "MC", "MR", "AML", "AMC", "AMR", "STC", "WBL", "WBR" };
+    public static IEnumerable<string> SearchAttributes => Groups.Keys.Where(key => Groups[key] != "feet");
     public static string Attribute(string key, bool italian) => Groups.ContainsKey(key) ? L10n.Get("Attribute_" + key, italian) : key;
     public static string Group(string key) => Groups.GetValueOrDefault(key, "other");
     public static string GroupTitle(string group, bool italian) => L10n.Get("Group_" + (new[] { "technical", "mental", "physical", "goalkeeping", "hidden", "feet" }.Contains(group) ? group : "other"), italian);

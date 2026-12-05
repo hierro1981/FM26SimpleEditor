@@ -55,6 +55,7 @@ public sealed class MySquadPanel : UserControl
     public event Action<uint>? RecruitmentRequested;
     public event Action<uint>? TacticsRequested;
     public event Action? ReloadRequested;
+    public event Action<uint, SquadTarget[]>? SearchPlayersRequested;
     public event Action<uint>? PlayerOpenRequested;
     public event Action<uint>? AddComparisonRequested;
     public event Action<uint, uint>? QuickComparisonRequested;
@@ -91,6 +92,7 @@ public sealed class MySquadPanel : UserControl
         var listTab = new TabPage(L10n.Get("MySquadRoster")); var roleTab = new TabPage(L10n.Get("MySquadBest"));
         staffTab.Controls.Add(staff); tacticsTab.Controls.Add(tactics); recruitmentTab.Controls.Add(recruitment); planningTab.Controls.Add(planning);
         recruitment.ReloadRequested += () => { recruitment.ClearForClub(SelectedClub?.ClubUid); planning.ClearMarket(); EnsureRecruitmentLoaded(); };
+        tactics.SearchPlayersRequested += (club, targets) => SearchPlayersRequested?.Invoke(club, targets);
         tactics.PlayerOpenRequested += uid => PlayerOpenRequested?.Invoke(uid);
         tactics.AddComparisonRequested += uid => AddComparisonRequested?.Invoke(uid);
         tactics.QuickComparisonRequested += (a, b) => QuickComparisonRequested?.Invoke(a, b);

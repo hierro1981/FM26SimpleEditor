@@ -91,6 +91,7 @@ public sealed class SearchResult
 {
     public int Total { get; set; }
     public List<uint> Uids { get; set; } = [];
+    public Dictionary<uint, Dictionary<string, double>> Metrics { get; set; } = [];
 }
 
 public sealed class SearchRequest
@@ -116,7 +117,13 @@ public sealed class SearchRequest
     public string LoanTeam { get; set; } = "playing";
     public string Sort { get; set; } = "name";
     public bool Descending { get; set; }
+    public Dictionary<string, int> AttributeMinimums { get; set; } = [];
+    public string[] AttributeColumns { get; set; } = [];
+    public PlayerSearchRole[] RoleTargets { get; set; } = [];
+    public uint? ExcludeClubUid { get; set; }
 }
+
+public sealed record PlayerSearchRole(string Position, IReadOnlyDictionary<string, int> Weights);
 
 public sealed class HistoryPoint
 {

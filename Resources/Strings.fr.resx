@@ -1194,4 +1194,16 @@
   <data name="FM27StaffNote" xml:space="preserve">
     <value>Vérifiez les fonctions et les affectations dans le jeu avant de suivre les recommandations.</value>
   </data>
+  <data name="PlayerSearchAdvanced" xml:space="preserve"><value>Rôle, attributs et colonnes…</value></data>
+  <data name="PlayerSearchNoRole" xml:space="preserve"><value>Aucun critère tactique</value></data>
+  <data name="PlayerSearchRoleHint" xml:space="preserve"><value>Estimation sur 20 ; maîtrise minimale de 12 pour chaque poste.</value></data>
+  <data name="PlayerSearchAttributeHint" xml:space="preserve"><value>Minimum : 0 désactive le filtre. Les attributs sont notés de 1 à 20.</value></data>
+  <data name="PlayerSearchAttribute" xml:space="preserve"><value>Attribut</value></data>
+  <data name="PlayerSearchMinimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="PlayerSearchShowColumn" xml:space="preserve"><value>Afficher</value></data>
+  <data name="PlayerSearchApply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="PlayerSearchRoleScore" xml:space="preserve"><value>Aptitude au rôle /20</value></data>
+  <data name="PlayerSearchExternal" xml:space="preserve"><value>Chercher hors du club</value></data>
+  <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Exclure les joueurs de mon club</value></data>
+  <data name="PlayerSearchBothHint" xml:space="preserve"><value>Recherche sur les deux phases. Changez de rôle pour une seule phase.</value></data>
 </root>

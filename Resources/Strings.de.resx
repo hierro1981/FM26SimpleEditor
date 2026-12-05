@@ -1194,4 +1194,16 @@
   <data name="FM27StaffNote" xml:space="preserve">
     <value>Prüfe Funktionen und Zuweisungen im Spiel, bevor du Empfehlungen folgst.</value>
   </data>
+  <data name="PlayerSearchAdvanced" xml:space="preserve"><value>Rolle, Attribute und Spalten…</value></data>
+  <data name="PlayerSearchNoRole" xml:space="preserve"><value>Kein taktisches Kriterium</value></data>
+  <data name="PlayerSearchRoleHint" xml:space="preserve"><value>Schätzung von 20; mindestens 12 Vertrautheit je Position.</value></data>
+  <data name="PlayerSearchAttributeHint" xml:space="preserve"><value>Minimum: 0 deaktiviert den Filter. Attribute verwenden die Skala 1–20.</value></data>
+  <data name="PlayerSearchAttribute" xml:space="preserve"><value>Attribut</value></data>
+  <data name="PlayerSearchMinimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="PlayerSearchShowColumn" xml:space="preserve"><value>Spalte anzeigen</value></data>
+  <data name="PlayerSearchApply" xml:space="preserve"><value>Anwenden</value></data>
+  <data name="PlayerSearchRoleScore" xml:space="preserve"><value>Rolleneignung /20</value></data>
+  <data name="PlayerSearchExternal" xml:space="preserve"><value>Spieler außerhalb des Vereins suchen</value></data>
+  <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Spieler meines Vereins ausschließen</value></data>
+  <data name="PlayerSearchBothHint" xml:space="preserve"><value>Suche in beiden Phasen. Rolle wechseln, um nur eine Phase zu nutzen.</value></data>
 </root>

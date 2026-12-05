@@ -113,6 +113,11 @@ public sealed class MainForm : Form
     private List<string> allTeams = [];
     private int searchVersion;
     private string sortField = "name";
+    private SquadTarget[] searchTargets = [];
+    private uint? excludedSearchClub;
+    private Dictionary<string, int> attributeMinimums = [];
+    private Dictionary<uint, Dictionary<string, double>> searchMetrics = [];
+    private readonly Button advancedSearch = new() { Text = L10n.Get("PlayerSearchAdvanced"), AutoSize = true };
     private bool sortDescending;
     private PlayerDetail? detail;
     private int[] originalAttributes = [];
@@ -168,6 +173,14 @@ public sealed class MainForm : Form
         mySquad.StaffRequested += async uid => await RefreshStaff(uid);
         mySquad.ClubOverviewRequested += async (uid, kind) => await RefreshClubOverview(uid, kind);
         mySquad.RecruitmentRequested += async uid => await RefreshStaffRecruitment(uid);
+        mySquad.SearchPlayersRequested += (club, targets) =>
+        {
+            if (busy) return;
+            ResetSearch();
+            excludedSearchClub = club; searchTargets = targets;
+            sortField = "roleScore"; sortDescending = true;
+            UpdateSearchColumns(); tabs.SelectedTab = searchTab; QueueSearch();
+        };
         mySquad.TacticsRequested += async uid => await RefreshTactics(uid);
         mySquad.ReloadRequested += async () => { mySquadLoaded = false; await RefreshMySquad(); };
         comparisonTab.Controls.Add(comparison); historyTab.Controls.Add(historyPanel);
@@ -267,7 +280,7 @@ public sealed class MainForm : Form
             L10n.SetLanguage(selected.Language);
             L10n.Apply(this);
             RefreshUpdateNotice();
-            options.SetLanguage(UseItalian); mySquad.SetLanguage();
+            options.SetLanguage(UseItalian); mySquad.SetLanguage(); UpdateSearchColumns();
             state.Text = L10n.Translate(state.Text);
             UpdatePlayerIdentity();
             if (detail is not null) birthInfo.Text = detail.BirthEditable ? L10n.Get("Text_ec60709e94bb") : L10n.Backend(detail.BirthWarning);
@@ -296,7 +309,25 @@ public sealed class MainForm : Form
         ]);
         search.Controls.Add(loanOptions, 0, 2); search.SetColumnSpan(loanOptions, 2);
         var filtersHeader = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Margin = Padding.Empty, WrapContents = false };
-        filtersHeader.Controls.AddRange([showFilters, clearFilters, searchInfo]);
+        filtersHeader.Controls.AddRange([showFilters, clearFilters, advancedSearch, searchInfo]);
+        advancedSearch.Click += (_, _) =>
+        {
+            if (busy) return;
+            using var dialog = new PlayerSearchForm(searchTargets.FirstOrDefault(), attributeMinimums, settings.PlayerSearchColumns, searchTargets.Length > 1, excludedSearchClub.HasValue);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            if (dialog.TargetChanged || dialog.Target != searchTargets.FirstOrDefault()) searchTargets = dialog.Target is SquadTarget target ? [target] : [];
+            if (!dialog.ExcludeClub) excludedSearchClub = null;
+            attributeMinimums = dialog.Minimums;
+            bool columnsChanged = !settings.PlayerSearchColumns.SequenceEqual(dialog.Columns);
+            settings = settings with { PlayerSearchColumns = dialog.Columns };
+            if (columnsChanged)
+            {
+                try { AppSettings.Save(configurationDirectory, settings); }
+                catch (Exception exc) when (exc is IOException or UnauthorizedAccessException) { Error(L10n.Get("ConfigWarning"), exc); }
+            }
+            if (searchTargets.Length > 0) { sortField = "roleScore"; sortDescending = true; }
+            UpdateSearchColumns(); QueueSearch();
+        };
         ConfigureGrid(players); players.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None; players.ReadOnly = true; players.MultiSelect = true;
         players.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         players.Columns.Add(Column("Name", L10n.Get("Text_f537c6bd038e"), 20)); players.Columns.Add(Column("SearchTeamDisplay", L10n.Get("Text_3b0a75ea292b"), 19));
@@ -312,11 +343,21 @@ public sealed class MainForm : Form
             if (column.DataPropertyName is "Age" or "Ca" or "Pa" or "Id" or "Uid" or "ContractEndDisplay") column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
         players.Columns[0].Frozen = false;
+        UpdateSearchColumns();
+        players.CellFormatting += (_, args) =>
+        {
+            if (args.RowIndex < 0 || players.Columns[args.ColumnIndex].Tag is not string key) return;
+            if (players.Rows[args.RowIndex].DataBoundItem is PlayerRow player &&
+                searchMetrics.TryGetValue(player.Uid, out var metrics) && metrics.TryGetValue(key, out double value))
+                args.Value = value.ToString(key == "roleScore" ? "0.00" : "0", L10n.Culture);
+            else args.Value = "—";
+            args.FormattingApplied = true;
+        };
         players.ColumnHeaderMouseClick += (_, args) =>
         {
             if (busy || args.ColumnIndex < 0) return;
-            var selected = SortKey(players.Columns[args.ColumnIndex].DataPropertyName);
-            sortDescending = selected == sortField && !sortDescending; sortField = selected; RefreshSearch();
+            var selected = SearchSortKey(players.Columns[args.ColumnIndex]);
+            sortDescending = selected == sortField ? !sortDescending : players.Columns[args.ColumnIndex].Tag is string; sortField = selected; RefreshSearch();
         };
         var addComparison = new ToolStripMenuItem(L10n.Get("Text_885725b27cce"));
         var compareNow = new ToolStripMenuItem(L10n.Get("Text_f101d9a9a54f"));
@@ -474,18 +515,22 @@ public sealed class MainForm : Form
         if (binding || busy) return;
         int version = ++searchVersion;
         string? selectedTeam = team.SelectedIndex > 0 ? team.SelectedItem?.ToString() : null;
-        int count = options.ActiveCount + (selectedTeam is not null || teamSearch.Text.Trim().Length > 0 ? 1 : 0) + (filter.Text.Trim().Length > 0 ? 1 : 0);
+        int count = options.ActiveCount + attributeMinimums.Count + (searchTargets.Length > 0 ? 1 : 0) + (excludedSearchClub.HasValue ? 1 : 0) + (selectedTeam is not null || teamSearch.Text.Trim().Length > 0 ? 1 : 0) + (filter.Text.Trim().Length > 0 ? 1 : 0);
         searchInfo.Text = L10n.Format("Text_946327641b50", count, gameDate?.ToString("dd/MM/yyyy") ?? L10n.Get("Text_1d80f0682e0b"));
         if (catalog.Count == 0) { players.DataSource = null; results.Text = L10n.Get("Text_b4739e9bd7a1"); return; }
         try
         {
             var query = options.Request(filter.Text.Trim(), selectedTeam, teamSearch.Text.Trim()); query.Sort = sortField; query.Descending = sortDescending;
+            query.AttributeMinimums = attributeMinimums; query.AttributeColumns = settings.PlayerSearchColumns;
+            query.RoleTargets = searchTargets.Select(t => new PlayerSearchRole(t.Position, TacticalRoles.Weights(t))).ToArray();
+            query.ExcludeClubUid = excludedSearchClub;
             query.LoanTeam = loanTeam.SelectedIndex == 1 ? "owner" : "playing";
             var result = await backend.Send<SearchResult>(query);
             if (version != searchVersion || busy || IsDisposed) return;
             var rows = result.Uids.Where(uid => catalogByUid.ContainsKey(uid)).Select(uid => catalogByUid[uid]).ToList();
+            searchMetrics = result.Metrics;
             players.DataSource = new BindingList<PlayerRow>(rows); players.ClearSelection();
-            foreach (DataGridViewColumn column in players.Columns) column.HeaderCell.SortGlyphDirection = SortKey(column.DataPropertyName) == sortField ? sortDescending ? SortOrder.Descending : SortOrder.Ascending : SortOrder.None;
+            foreach (DataGridViewColumn column in players.Columns) column.HeaderCell.SortGlyphDirection = SearchSortKey(column) == sortField ? sortDescending ? SortOrder.Descending : SortOrder.Ascending : SortOrder.None;
             results.Text = L10n.Format("Text_658469a26ec0", result.Total, catalog.Count) + (result.Total > 2500 ? L10n.Get("Text_839423d2d1a6") : "");
         }
         catch (Exception exc) { if (version == searchVersion && !IsDisposed) state.Text = L10n.Get("Text_5df832e19d28") + exc.Message; }
@@ -515,9 +560,43 @@ public sealed class MainForm : Form
     private void ResetSearch()
     {
         binding = true; filter.Clear(); teamSearch.Clear(); options.ResetFilters(); team.SelectedIndex = 0; binding = false;
-        RebuildTeamChoices(); QueueSearch();
+        ClearAdvancedSearch(); RebuildTeamChoices(); QueueSearch();
     }
 
+    private void ClearAdvancedSearch()
+    {
+        searchTargets = []; excludedSearchClub = null; attributeMinimums = [];
+        UpdateSearchColumns();
+    }
+
+    private void UpdateSearchColumns()
+    {
+        foreach (var column in players.Columns.Cast<DataGridViewColumn>().Where(c => c.Tag is string).ToArray())
+            players.Columns.Remove(column);
+        void Add(string key, string header, string tip)
+        {
+            players.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "PlayerSearch_" + key, Tag = key, HeaderText = header, ToolTipText = tip, Width = 125,
+                SortMode = DataGridViewColumnSortMode.Programmatic,
+                DefaultCellStyle = new() { Alignment = DataGridViewContentAlignment.MiddleRight }
+            });
+        }
+        var role = string.Join(" + ", searchTargets.Select(TacticalRoles.Label));
+        if (searchTargets.Length > 0)
+            Add("roleScore", L10n.Get("PlayerSearchRoleScore"), role + "\n" + L10n.Get("PlayerSearchRoleHint"));
+        foreach (var key in settings.PlayerSearchColumns)
+            Add(key, Labels.Attribute(key, UseItalian), Labels.Attribute(key, UseItalian) + " /20");
+        if (!players.Columns.Cast<DataGridViewColumn>().Any(c => SearchSortKey(c) == sortField))
+        { sortField = "name"; sortDescending = false; }
+        tips.SetToolTip(advancedSearch, string.Join("\n", new[] { role,
+            excludedSearchClub.HasValue ? L10n.Get("PlayerSearchExcludeClub") : "",
+            string.Join(" · ", attributeMinimums.Select(a => Labels.Attribute(a.Key, UseItalian) + " ≥ " + a.Value))
+        }.Where(note => note.Length > 0)));
+    }
+
+    private static string SearchSortKey(DataGridViewColumn column) => column.Tag is string key
+        ? key == "roleScore" ? key : "attr:" + key : SortKey(column.DataPropertyName);
     private static string SortKey(string property) => property switch
     {
         "Name" => "name", "Team" or "SearchTeamDisplay" => "team", "Age" => "age", "Ca" => "ca", "Pa" => "pa",
@@ -701,7 +780,7 @@ public sealed class MainForm : Form
             UpdatePlayerIdentity();
             editing.Enabled = false; preview.Visible = false; emptyPreview.Visible = true;
             binding = true; filter.Clear(); teamSearch.Clear(); options.ResetFilters(); team.SelectedIndex = 0; binding = false;
-            ApplyLoanTeamView();
+            ClearAdvancedSearch(); ApplyLoanTeamView();
             tabs.SelectedTab = searchTab;
             progress.Value = 100; progressText.Text = "100%";
             state.Text = L10n.Format("Text_76ed2e73cde9", catalog.Count);

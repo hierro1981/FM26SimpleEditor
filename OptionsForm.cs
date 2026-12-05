@@ -7,9 +7,12 @@ public sealed class OptionsForm : Form
     private readonly NumericUpDown count = new() { Name = "RecommendationCount", Minimum = 1, Maximum = 100, Dock = DockStyle.Fill };
     private readonly CheckBox notes = new() { Name = "ShowNotes", AutoSize = true };
     private readonly CheckBox updates = new() { Name = "CheckUpdatesOnStartup", AutoSize = true };
-    public AppSettings Settings => new((language.SelectedItem as LanguageChoice)?.Id ?? "it", (int)count.Value, notes.Checked, updates.Checked);
+    private readonly AppSettings original;
+    public AppSettings Settings => original with { Language = (language.SelectedItem as LanguageChoice)?.Id ?? "it",
+        RecommendationCount = (int)count.Value, ShowNotes = notes.Checked, CheckUpdates = updates.Checked };
     public OptionsForm(AppSettings settings)
     {
+        original = settings;
         Text = L10n.Get("OptionsTitle"); Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi; FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent; MinimizeBox = MaximizeBox = false;

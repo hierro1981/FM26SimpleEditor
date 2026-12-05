@@ -93,6 +93,10 @@ internal static class LocalizationChecks
             AppSettings.Save(directory, AppSettings.Load(directory) with { CheckUpdates = false });
             AppSettings.Save(directory, "it");
             check(!AppSettings.Load(directory).CheckUpdates, "opting out persists when other options change");
+            AppSettings.Save(directory, AppSettings.Load(directory) with { PlayerSearchColumns = ["pace", "passing"] });
+            AppSettings.Save(directory, "en");
+            using var searchOptions = new OptionsForm(AppSettings.Load(directory));
+            check(searchOptions.Settings.PlayerSearchColumns.SequenceEqual(new[] { "pace", "passing" }), "search columns persist through language and options changes");
             CheckDailyUpdates(check, directory);
             Ui(check, directory);
         }

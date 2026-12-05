@@ -4,6 +4,7 @@ namespace FM26SimpleEditor;
 
 public sealed record AppSettings(string Language = "it", int RecommendationCount = 10, bool ShowNotes = true, bool CheckUpdates = true)
 {
+    public string[] PlayerSearchColumns { get; init; } = Array.Empty<string>();
     public const string FileName = "FM26SimpleEditor.config.json";
     public static bool HasLanguage(string directory)
     {
@@ -28,7 +29,10 @@ public sealed record AppSettings(string Language = "it", int RecommendationCount
                 int count = root.TryGetProperty("recommendationCount", out var number) && number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out int n) && n is >= 1 and <= 100 ? n : 10;
                 bool notes = !root.TryGetProperty("showNotes", out var nvalue) || nvalue.ValueKind != JsonValueKind.False;
                 bool updates = !root.TryGetProperty("checkUpdates", out var uvalue) || uvalue.ValueKind != JsonValueKind.False;
-                return new(language, count, notes, updates);
+                var columns = root.TryGetProperty("playerSearchColumns", out var c) && c.ValueKind == JsonValueKind.Array
+                    ? c.EnumerateArray().Where(a => a.ValueKind == JsonValueKind.String).Select(a => a.GetString()!)
+                        .Intersect(Labels.SearchAttributes, StringComparer.Ordinal).ToArray() : [];
+                return new(language, count, notes, updates) { PlayerSearchColumns = columns.Length == 0 ? Array.Empty<string>() : columns };
             }
         }
         catch (Exception exc) when (exc is IOException or UnauthorizedAccessException or JsonException) { }
@@ -45,7 +49,7 @@ public sealed record AppSettings(string Language = "it", int RecommendationCount
         string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.WriteAllText(temporary, JsonSerializer.Serialize(new { language, recommendationCount = settings.RecommendationCount, showNotes = settings.ShowNotes, checkUpdates = settings.CheckUpdates }, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(temporary, JsonSerializer.Serialize(new { language, recommendationCount = settings.RecommendationCount, showNotes = settings.ShowNotes, checkUpdates = settings.CheckUpdates, playerSearchColumns = settings.PlayerSearchColumns }, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(temporary, destination, overwrite: true);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }

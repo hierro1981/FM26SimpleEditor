@@ -1,5 +1,11 @@
 # Changelog
 
+### v16.5.0 (in sviluppo)
+
+- **Ricerca giocatori:** ordina per idoneità a un sottoruolo e combina più filtri per attributo sulla scala 1–20.
+- **Colonne:** scegli quali attributi mostrare e ordinare nell’elenco. La scelta resta salvata tra le sessioni.
+- **Migliori per tattica:** cerca alternative fuori dal club per lo slot selezionato, usando una fase o entrambe.
+
 ### v16.4.0
 
 - **Finanze:** entrate, uscite, risultato netto, spesa netta di mercato e retribuzioni per mese, in sola lettura.

@@ -73,7 +73,7 @@ def add_months(date, months):
     return dt.date(year, month, min(date.day, calendar.monthrange(year, month)[1]))
 
 
-def search_rows(rows, request, clock):
+def search_rows(rows, request, clock, attribute_reader=None, attribute_keys=()):
     text = search_fold(str(request.get("text") or "").strip())
     exact_team = str(request.get("teamExact") or "").strip()
     contains_team = search_fold(str(request.get("teamContains") or "").strip())
@@ -112,7 +112,34 @@ def search_rows(rows, request, clock):
         raise ValueError("Data della partita non disponibile per calcolare la scadenza")
     deadline = add_months(clock, 6 if contract == "6m" else 12) if clock is not None and contract in {"6m", "12m"} else None
 
+    def read_fields(values, upper):
+        if not isinstance(values, dict) or any(key not in attribute_keys for key in values):
+            raise ValueError("Invalid search attributes")
+        return {key: integer(value, 1, upper, key) for key, value in values.items()}
+
+    minimums = read_fields(request.get("attributeMinimums", {}), 20)
+    targets = request.get("roleTargets", [])
+    columns = request.get("attributeColumns", [])
+    if not isinstance(columns, list) or any(key not in attribute_keys for key in columns):
+        raise ValueError("Invalid attribute columns")
+    if not isinstance(targets, list) or len(targets) > 2:
+        raise ValueError("Invalid role targets")
+    criteria = []
+    for target in targets:
+        pos = target.get("position")
+        weights = read_fields(target.get("weights"), 3)
+        if pos not in POSITION_ORDER or not weights:
+            raise ValueError("Invalid role profile")
+        criteria.append((pos, weights, sum(weights.values())))
+    excluded_club = request.get("excludeClubUid")
+    if excluded_club is not None:
+        integer(excluded_club, 0, 4294967295, "Club")
+    fields = set(columns) | minimums.keys() | {key for _, weights, _ in criteria for key in weights}
+    metrics = {}
+
     def matches(row):
+        if excluded_club is not None and excluded_club in (row.get("clubUid"), row.get("ownerClubUid")):
+            return False
         team = team_name(row)
         if exact_team and team != exact_team:
             return False
@@ -138,16 +165,43 @@ def search_rows(rows, request, clock):
             return False
         if loan == "yes" and row["onLoan"] is not True or loan == "no" and row["onLoan"] is not False or loan == "unknown" and row["onLoan"] is not None:
             return False
+        if any(not 12 <= row["positions"].get(pos, 0) <= 20 for pos, _, _ in criteria):
+            return False
         return True
 
     sort = request.get("sort") or "name"
-    if sort not in {"name", "team", "age", "ca", "pa", "id", "uid", "contractEnd", "contractStatus", "positions", "mainPosition"}:
+    sort_attribute = sort.removeprefix("attr:") if sort.startswith("attr:") else None
+    if sort_attribute in columns:
+        fields.add(sort_attribute)
+    elif not (sort == "roleScore" and criteria) and sort not in {"name", "team", "age", "ca", "pa", "id", "uid", "contractEnd", "contractStatus", "positions", "mainPosition"}:
         raise ValueError("Colonna di ordinamento non riconosciuta")
     descending = request.get("descending", False)
     if type(descending) is not bool:
         raise ValueError("Direzione di ordinamento non valida")
-    found = sorted((row for row in rows if matches(row)), key=lambda row: row["uid"])
+    def advanced_matches(row):
+        if not fields:
+            return True
+        uid = row["uid"]
+        raw = attribute_reader(uid, fields) if attribute_reader else {}
+        values = {key: min(20, max(1, (value + 2) // 5)) for key, value in raw.items() if 1 <= value <= 125}
+        if any(values.get(key, 0) < low for key, low in minimums.items()):
+            return False
+        scores = []
+        for _, weights, total in criteria:
+            if weights.keys() - values.keys():
+                return False
+            scores.append(sum(values[key] * weight for key, weight in weights.items()) / total)
+        if columns or scores:
+            row_metrics = {key: values[key] for key in columns if key in values}
+            if scores:
+                row_metrics["roleScore"] = sum(scores) / len(scores)
+            metrics[uid] = row_metrics
+        return True
+
+    found = sorted((row for row in rows if matches(row) and advanced_matches(row)), key=lambda row: row["uid"])
     def sort_value(row):
+        if sort_attribute is not None or sort == "roleScore":
+            return metrics.get(row["uid"], {}).get(sort_attribute or sort)
         if sort == "team":
             return team_name(row).casefold() or None
         if sort == "mainPosition":
@@ -161,8 +215,11 @@ def search_rows(rows, request, clock):
         return value.casefold() if isinstance(value, str) else value
     known = [row for row in found if sort_value(row) is not None]
     missing = [row for row in found if sort_value(row) is None]
+    if sort == "roleScore":
+        known.sort(key=lambda row: (-min(row["positions"][pos] for pos, _, _ in criteria), row["name"].casefold()))
     found = sorted(known, key=sort_value, reverse=descending) + missing
-    return dict(total=len(found), uids=[row["uid"] for row in found[:2500]])
+    uids = [row["uid"] for row in found[:2500]]
+    return dict(total=len(found), uids=uids, metrics={uid: metrics[uid] for uid in uids if uid in metrics})
 
 
 def snapshot(save, player, source, data=None):
@@ -241,6 +298,16 @@ class PlayerStore:
             self.index = self.save._container_index
             # Database and player index were retained from the shared section loan.
             self.layout = self.records.layout
+            names = iter(self.layout.attribute_field_order)
+            self.attribute_offsets = {}
+            duplicates = set()
+            for index in range(self.layout.attribute_count):
+                key = "left_foot" if index == self.layout.left_foot_index else "right_foot" if index == self.layout.right_foot_index else next(names)
+                if key in self.attribute_offsets:
+                    duplicates.add(key)
+                self.attribute_offsets[key] = self.layout.attributes_offset + index
+            for key in duplicates:
+                del self.attribute_offsets[key]
             self.birth_cache = {}
             self.league_cache = {}
             self.league_tables_cache = None
@@ -254,6 +321,13 @@ class PlayerStore:
         except Exception:
             self.save.close()
             raise
+
+    def search_attributes(self, uid, keys):
+        pos = self.records.position_by_uid[uid]
+        start = self.records.record_offsets[pos]
+        end = window_end(self.records, pos, len(self.raw))
+        return {key: self.raw[start + self.attribute_offsets[key]] for key in keys
+                if start + self.attribute_offsets[key] < end}
 
     def close(self):
         self.save.close()
@@ -490,7 +564,7 @@ def serve():
                 elif command == "inspect":
                     result = store.inspect(request.get("uid"), scaled(progress, 0, 95))
                 elif command == "search":
-                    result = search_rows(store.rows, request, store.save.info.game_date)
+                    result = search_rows(store.rows, request, store.save.info.game_date, store.search_attributes, store.attribute_offsets)
                 elif command == "staff_recruitment":
                     result = read_staff_recruitment(store, request.get("clubUid"), scaled(progress, 0, 95))
                 elif command == "club_overview":

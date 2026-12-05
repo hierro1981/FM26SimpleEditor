@@ -2814,4 +2814,16 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
     <value>Lettura delle assegnazioni di allenamento</value>
   </data>
+  <data name="PlayerSearchAdvanced" xml:space="preserve"><value>Ruolo, attributi e colonne…</value></data>
+  <data name="PlayerSearchNoRole" xml:space="preserve"><value>Nessun criterio tattico</value></data>
+  <data name="PlayerSearchRoleHint" xml:space="preserve"><value>Stima su 20; familiarità minima 12 per ogni posizione.</value></data>
+  <data name="PlayerSearchAttributeHint" xml:space="preserve"><value>Minimo: 0 disattiva il filtro. Gli attributi sono su scala 1–20.</value></data>
+  <data name="PlayerSearchAttribute" xml:space="preserve"><value>Attributo</value></data>
+  <data name="PlayerSearchMinimum" xml:space="preserve"><value>Minimo</value></data>
+  <data name="PlayerSearchShowColumn" xml:space="preserve"><value>Mostra colonna</value></data>
+  <data name="PlayerSearchApply" xml:space="preserve"><value>Applica</value></data>
+  <data name="PlayerSearchRoleScore" xml:space="preserve"><value>Idoneità al ruolo /20</value></data>
+  <data name="PlayerSearchExternal" xml:space="preserve"><value>Cerca alternative fuori rosa</value></data>
+  <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Escludi i giocatori del mio club</value></data>
+  <data name="PlayerSearchBothHint" xml:space="preserve"><value>Ricerca su entrambe le fasi. Cambia ruolo per usare una sola fase.</value></data>
 </root>

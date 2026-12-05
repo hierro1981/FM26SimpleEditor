@@ -2814,4 +2814,16 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
     <value>Reading training assignments</value>
   </data>
+  <data name="PlayerSearchAdvanced" xml:space="preserve"><value>Role, attributes and columns…</value></data>
+  <data name="PlayerSearchNoRole" xml:space="preserve"><value>No tactical criterion</value></data>
+  <data name="PlayerSearchRoleHint" xml:space="preserve"><value>Estimate out of 20; minimum familiarity 12 per position.</value></data>
+  <data name="PlayerSearchAttributeHint" xml:space="preserve"><value>Minimum: 0 disables the filter. Attributes use the 1–20 scale.</value></data>
+  <data name="PlayerSearchAttribute" xml:space="preserve"><value>Attribute</value></data>
+  <data name="PlayerSearchMinimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="PlayerSearchShowColumn" xml:space="preserve"><value>Show column</value></data>
+  <data name="PlayerSearchApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="PlayerSearchRoleScore" xml:space="preserve"><value>Role fit /20</value></data>
+  <data name="PlayerSearchExternal" xml:space="preserve"><value>Find players outside the club</value></data>
+  <data name="PlayerSearchExcludeClub" xml:space="preserve"><value>Exclude players from my club</value></data>
+  <data name="PlayerSearchBothHint" xml:space="preserve"><value>Searching both phases. Change the role to use a single phase.</value></data>
 </root>

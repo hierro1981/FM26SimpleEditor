@@ -170,6 +170,8 @@ public sealed class TacticsPanel : UserControl
     private uint? clubUid;
     private bool loaded, binding;
     public event Action? ReloadRequested;
+    private readonly Button searchPlayers = new() { Text = L10n.Get("PlayerSearchExternal"), AutoSize = true };
+    public event Action<uint, SquadTarget[]>? SearchPlayersRequested;
     public event Action<uint>? PlayerOpenRequested;
     public event Action<uint>? AddComparisonRequested;
     public event Action<uint, uint>? QuickComparisonRequested;
@@ -212,7 +214,7 @@ public sealed class TacticsPanel : UserControl
         currentGroup.Controls.Add(ranking); potentialGroup.Controls.Add(potential);
         rankings.Controls.Add(currentGroup, 0, 0); rankings.Controls.Add(potentialGroup, 1, 0);
         root.Controls.Add(rankings, 0, 4); root.Controls.Add(method, 0, 5);
-        var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill }; actions.Controls.AddRange([open, criteria]); root.Controls.Add(actions, 0, 6);
+        var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill }; actions.Controls.AddRange([open, criteria, searchPlayers]); root.Controls.Add(actions, 0, 6);
         root.Controls.Add(lineupSummary, 0, 7);
         string[] keys = ["#", "Text_f537c6bd038e", "Text_045cb480645d", "MySquadScore", "MySquadStars", "MySquadFamiliarity", "CA", "PA"];
         int[] widths = [40, 200, 125, 85, 110, 90, 60, 60];
@@ -243,6 +245,7 @@ public sealed class TacticsPanel : UserControl
         slotChoice.SelectedIndexChanged += (_, _) => { if (!binding) RefreshRanking(); };
         ip.SlotSelected += SelectSlot; op.SlotSelected += SelectSlot; xi.SlotSelected += SelectSlot;
         activeRanking = ranking;
+        searchPlayers.Click += (_, _) => { if (clubUid is uint uid && Targets.Length > 0) SearchPlayersRequested?.Invoke(uid, Targets); };
         open.Click += (_, _) => Open(ActiveRanking);
         criteria.Click += (_, _) => { if (slotChoice.SelectedItem is not null) { using var dialog = new TacticalCriteriaForm(Targets, criteria.AccessibleDescription); dialog.ShowDialog(this); } };
         var compare = new ToolStripMenuItem(L10n.Get("QuickComparePair")) { Name = "QuickComparePair" };
@@ -339,6 +342,7 @@ public sealed class TacticsPanel : UserControl
         potential.ClearSelection(); activeRanking = ranking;
         ranking.Columns[3].DefaultCellStyle.FormatProvider = L10n.Culture;
         ranking.ClearSelection(); open.Enabled = false; criteria.Enabled = slot is not null;
+        searchPlayers.Enabled = clubUid.HasValue && targets.Length > 0;
         futureXI.Enabled = SelectedTactic is not null;
         choice.Enabled = data.Status == "ready" && data.Tactics.Count > 0;
         slotChoice.Enabled = choice.Items.Count > 0; phase.Enabled = slotChoice.Items.Count > 0;

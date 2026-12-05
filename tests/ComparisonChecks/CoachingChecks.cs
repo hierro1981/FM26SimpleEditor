@@ -92,7 +92,7 @@ internal static class CoachingChecks
         check(stars.Visible && stars.Rows.Count == 9 && stars.Rows[0].Cells[1] is StarRatingCell && (double)stars.Rows[0].Cells[1].Value! == 3,
             "staff training view displays estimated category stars with the shared half-star renderer");
         check(stars.ReadOnly && stars.ScrollBars == ScrollBars.Both && stars.Rows[0].Cells[3].Value!.ToString()!.Contains("Determinazione") &&
-            All(panel).OfType<Label>().Any(l => l.Text.Contains("formula FM26 non è verificata")), "staff estimates expose inputs and limitations and remain read-only and scrollable");
+            All(panel).OfType<Label>().Any(l => l.Text == L10n.Get("StaffCoachingEstimate")), "staff estimates expose inputs and limitations and remain read-only and scrollable");
         var attributes = All(panel).OfType<DataGridView>().Single(g => g.Name == "StaffDetails");
         var columns = All(panel).OfType<TableLayoutPanel>().Single(c => c.Name == "StaffDetailColumns");
         foreach (int width in new[] { 950, 760 })

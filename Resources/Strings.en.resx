@@ -2093,7 +2093,7 @@ Hover over a position for its rating.</value>
     <value>Missing data: no star rating calculated.</value>
   </data>
   <data name="StaffCoachingEstimate" xml:space="preserve">
-    <value>Theoretical estimates for a single category, without workload or assignments. The FM26 formula is not verified: stars may differ from the game and Genie Scout. CA and PA are not used.</value>
+    <value>Estimates by category based on attributes. They exclude workload, assignments, CA and PA and may differ from the game’s stars.</value>
   </data>
   <data name="CoachingCategory_AttackTactical" xml:space="preserve">
     <value>Attacking · Tactical</value>
@@ -2327,7 +2327,7 @@ Hover over a position for its rating.</value>
     <value>Job affinity /20</value>
   </data>
   <data name="StaffJobPreferencesNote" xml:space="preserve">
-    <value>Saved values matching Roles on independent profiles: currently verified for manager, assistant, coach, physio and scout. Separate from ability, current employment, percentage ratings and willingness to negotiate. Technical/tactical training categories use Coach as the target job. — = unavailable or unmapped job.</value>
+    <value>Affinity for the job on a 0–20 scale, when available in the save. It does not measure ability or indicate whether the person would accept an offer. Technical and tactical training categories use the coach job. — = unavailable.</value>
   </data>
   <data name="RecruitPersonalReputation" xml:space="preserve">
     <value>Decoded personal reputation: home {0}, current {1}, world {2} (scale /10000). It is not converted into an acceptance threshold.</value>
@@ -2810,5 +2810,11 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   </data>
   <data name="StaffJob_loan_manager" xml:space="preserve">
     <value>Loan manager</value>
+  </data>
+  <data name="Backend_ClubFinanceHistory" xml:space="preserve">
+    <value>Reading finance history</value>
+  </data>
+  <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
+    <value>Reading training assignments</value>
   </data>
 </root>

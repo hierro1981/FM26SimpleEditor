@@ -2093,7 +2093,7 @@ Passa sul punto per il valore.</value>
     <value>Dati mancanti: nessuna stella calcolata.</value>
   </data>
   <data name="StaffCoachingEstimate" xml:space="preserve">
-    <value>Stime teoriche per una sola categoria, senza carico di lavoro o assegnazioni. La formula FM26 non è verificata: le stelle possono differire dal gioco e da Genie Scout. CA e PA non entrano nel calcolo.</value>
+    <value>Stime per categoria basate sugli attributi. Non tengono conto del carico di lavoro, delle assegnazioni, di CA o PA e possono differire dalle stelle del gioco.</value>
   </data>
   <data name="CoachingCategory_AttackTactical" xml:space="preserve">
     <value>Offensivo · Tattica</value>
@@ -2321,13 +2321,13 @@ Passa sul punto per il valore.</value>
     <value>Reputazione personale attuale</value>
   </data>
   <data name="StaffJobPreferences" xml:space="preserve">
-    <value>Predisposizioni incarico /20</value>
+    <value>Predisposizioni per incarico /20</value>
   </data>
   <data name="StaffJobPreferenceScore" xml:space="preserve">
-    <value>Predisposizione incarico /20</value>
+    <value>Predisposizione per l’incarico /20</value>
   </data>
   <data name="StaffJobPreferencesNote" xml:space="preserve">
-    <value>Valori salvati corrispondenti ai Roles dei profili indipendenti: al momento verificati allenatore, vice, preparatore, fisioterapista e osservatore. Distinti da abilità, incarico attuale, percentuali di valutazione e disponibilità a trattare. Nelle categorie tecniche/tattiche il confronto usa l’incarico Preparatore. — = dato non disponibile o incarico non ancora mappato.</value>
+    <value>Predisposizione per l’incarico su scala 0–20, quando presente nel salvataggio. Non misura l’abilità e non indica se la persona accetterà un’offerta. Per le categorie tecniche e tattiche si usa l’incarico di preparatore. — = dato non disponibile.</value>
   </data>
   <data name="RecruitPersonalReputation" xml:space="preserve">
     <value>Reputazione personale letta: nazionale {0}, attuale {1}, mondiale {2} (scala /10000). Non viene convertita in una soglia di accettazione.</value>
@@ -2810,5 +2810,11 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   </data>
   <data name="StaffJob_loan_manager" xml:space="preserve">
     <value>Gestore prestiti</value>
+  </data>
+  <data name="Backend_ClubFinanceHistory" xml:space="preserve">
+    <value>Lettura dello storico finanziario</value>
+  </data>
+  <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
+    <value>Lettura delle assegnazioni di allenamento</value>
   </data>
 </root>

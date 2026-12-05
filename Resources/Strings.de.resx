@@ -1122,4 +1122,73 @@
   <data name="StaffJob_loan_manager" xml:space="preserve">
     <value>Leihkoordinator</value>
   </data>
+  <data name="Backend_ClubFinanceHistory" xml:space="preserve">
+    <value>Finanzverlauf wird gelesen</value>
+  </data>
+  <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
+    <value>Trainingszuweisungen werden gelesen</value>
+  </data>
+  <data name="CoachingCategory_AttackTactical" xml:space="preserve">
+    <value>Angriff · Taktik</value>
+  </data>
+  <data name="CoachingCategory_AttackTechnical" xml:space="preserve">
+    <value>Angriff · Technik</value>
+  </data>
+  <data name="CoachingCategory_DefenceTactical" xml:space="preserve">
+    <value>Abwehr · Taktik</value>
+  </data>
+  <data name="CoachingCategory_DefenceTechnical" xml:space="preserve">
+    <value>Abwehr · Technik</value>
+  </data>
+  <data name="CoachingCategory_Fitness" xml:space="preserve">
+    <value>Fitness</value>
+  </data>
+  <data name="CoachingCategory_Goalkeeping" xml:space="preserve">
+    <value>Torwarttraining</value>
+  </data>
+  <data name="CoachingCategory_PossessionTactical" xml:space="preserve">
+    <value>Ballbesitz · Taktik</value>
+  </data>
+  <data name="CoachingCategory_PossessionTechnical" xml:space="preserve">
+    <value>Ballbesitz · Technik</value>
+  </data>
+  <data name="CoachingCategory_SetPieces" xml:space="preserve">
+    <value>Standards</value>
+  </data>
+  <data name="StaffAdditionalSquad" xml:space="preserve">
+    <value>Weitere Mannschaft</value>
+  </data>
+  <data name="StaffSubteamSlot" xml:space="preserve">
+    <value>Weitere Mannschaft · Platz {0}</value>
+  </data>
+  <data name="StaffJobPreferences" xml:space="preserve">
+    <value>Eignung nach Funktion /20</value>
+  </data>
+  <data name="StaffJobPreferenceScore" xml:space="preserve">
+    <value>Eignung für die Funktion /20</value>
+  </data>
+  <data name="StaffJobPreferencesNote" xml:space="preserve">
+    <value>Eignung für die Funktion auf einer Skala von 0 bis 20, sofern im Spielstand vorhanden. Sie misst weder die Fähigkeiten noch die Bereitschaft, ein Angebot anzunehmen. In technischen und taktischen Trainingskategorien gilt die Trainerfunktion. — = nicht verfügbar.</value>
+  </data>
+  <data name="RecruitJobPreference" xml:space="preserve">
+    <value>Gespeicherte Eignung für die Funktion „{0}“: {1}/20. Sie misst weder die Fähigkeiten noch garantiert sie die Verfügbarkeit für diese Funktion oder diesen Verein.</value>
+  </data>
+  <data name="PlanAttributeComparison" xml:space="preserve">
+    <value>Attributvergleich · Alternative auswählen</value>
+  </data>
+  <data name="StaffCoachingEstimate" xml:space="preserve">
+    <value>Schätzungen je Kategorie anhand der Attribute. Sie berücksichtigen weder Arbeitsbelastung, Zuweisungen, CA noch PA und können von den Sternen im Spiel abweichen.</value>
+  </data>
+  <data name="Backend_StaffClub" xml:space="preserve">
+    <value>Verein des Personals wird ermittelt</value>
+  </data>
+  <data name="Backend_StaffProfiles" xml:space="preserve">
+    <value>Verträge und Profile des Personals werden gelesen</value>
+  </data>
+  <data name="Backend_StaffRows" xml:space="preserve">
+    <value>Personalliste wird vorbereitet</value>
+  </data>
+  <data name="Backend_StaffPeople" xml:space="preserve">
+    <value>Personen</value>
+  </data>
 </root>

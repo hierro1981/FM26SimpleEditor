@@ -40,11 +40,12 @@ def read_club_overview(store, club_uid, kind, progress=None):
     try:
         if club_uid not in {m.club_uid for m in store.save.managed_clubs()}:
             return result
-        report(progress, 10, 'Club overview')
         if kind == 'finance':
+            report(progress, 10, 'Lettura dello storico finanziario')
             result['months'] = finance_months(store.save.finances(), club_uid)
             result['status'] = 'ready' if result['months'] else 'none'
         else:
+            report(progress, 10, 'Lettura delle assegnazioni di allenamento')
             from staff_reader import read_my_staff
             club = next(c for c in store.save.clubs() if c.uid == club_uid)
             result['teams'] = training_teams(store.save.training(), club_uid, {t.team_id for t in club.teams})

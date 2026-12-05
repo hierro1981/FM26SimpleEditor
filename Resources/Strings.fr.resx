@@ -1122,4 +1122,73 @@
   <data name="StaffJob_loan_manager" xml:space="preserve">
     <value>Responsable des prêts</value>
   </data>
+  <data name="Backend_ClubFinanceHistory" xml:space="preserve">
+    <value>Lecture de l’historique financier</value>
+  </data>
+  <data name="Backend_ClubTrainingAssignments" xml:space="preserve">
+    <value>Lecture des affectations d’entraînement</value>
+  </data>
+  <data name="CoachingCategory_AttackTactical" xml:space="preserve">
+    <value>Attaque · Tactique</value>
+  </data>
+  <data name="CoachingCategory_AttackTechnical" xml:space="preserve">
+    <value>Attaque · Technique</value>
+  </data>
+  <data name="CoachingCategory_DefenceTactical" xml:space="preserve">
+    <value>Défense · Tactique</value>
+  </data>
+  <data name="CoachingCategory_DefenceTechnical" xml:space="preserve">
+    <value>Défense · Technique</value>
+  </data>
+  <data name="CoachingCategory_Fitness" xml:space="preserve">
+    <value>Physique</value>
+  </data>
+  <data name="CoachingCategory_Goalkeeping" xml:space="preserve">
+    <value>Gardiens</value>
+  </data>
+  <data name="CoachingCategory_PossessionTactical" xml:space="preserve">
+    <value>Possession · Tactique</value>
+  </data>
+  <data name="CoachingCategory_PossessionTechnical" xml:space="preserve">
+    <value>Possession · Technique</value>
+  </data>
+  <data name="CoachingCategory_SetPieces" xml:space="preserve">
+    <value>Coups de pied arrêtés</value>
+  </data>
+  <data name="StaffAdditionalSquad" xml:space="preserve">
+    <value>Autre équipe</value>
+  </data>
+  <data name="StaffSubteamSlot" xml:space="preserve">
+    <value>Équipe secondaire · emplacement {0}</value>
+  </data>
+  <data name="StaffJobPreferences" xml:space="preserve">
+    <value>Préférences par fonction /20</value>
+  </data>
+  <data name="StaffJobPreferenceScore" xml:space="preserve">
+    <value>Préférence pour la fonction /20</value>
+  </data>
+  <data name="StaffJobPreferencesNote" xml:space="preserve">
+    <value>Préférence pour la fonction sur une échelle de 0 à 20, si elle figure dans la sauvegarde. Elle ne mesure pas les compétences et n’indique pas si la personne acceptera une offre. Les catégories techniques et tactiques utilisent la fonction de préparateur. — = donnée indisponible.</value>
+  </data>
+  <data name="RecruitJobPreference" xml:space="preserve">
+    <value>Préférence enregistrée pour la fonction « {0} » : {1}/20. Elle ne mesure pas les compétences et ne garantit pas la disponibilité pour ce poste ou ce club.</value>
+  </data>
+  <data name="PlanAttributeComparison" xml:space="preserve">
+    <value>Comparaison des attributs · sélectionnez une alternative</value>
+  </data>
+  <data name="StaffCoachingEstimate" xml:space="preserve">
+    <value>Estimations par catégorie basées sur les attributs. Elles ne tiennent pas compte de la charge de travail, des affectations, de la CA ou de la PA et peuvent différer des étoiles du jeu.</value>
+  </data>
+  <data name="Backend_StaffClub" xml:space="preserve">
+    <value>Identification du club du personnel</value>
+  </data>
+  <data name="Backend_StaffProfiles" xml:space="preserve">
+    <value>Lecture des contrats et profils du personnel</value>
+  </data>
+  <data name="Backend_StaffRows" xml:space="preserve">
+    <value>Préparation de la liste du personnel</value>
+  </data>
+  <data name="Backend_StaffPeople" xml:space="preserve">
+    <value>personnes</value>
+  </data>
 </root>

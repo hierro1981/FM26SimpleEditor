@@ -6,6 +6,7 @@ internal static class ClubOverviewChecks
 
     public static void Run(Action<bool, string> check)
     {
+        CheckTranslations(check);
         using var host = new Form { Size = new Size(1100, 750) };
         using var squad = new MySquadPanel { Dock = DockStyle.Fill };
         host.Controls.Add(squad); host.Show(); Application.DoEvents();
@@ -62,4 +63,34 @@ internal static class ClubOverviewChecks
         check(coaching.Rows.Count == 0 && finance.Rows.Count == 0, "switching saves clears club data");
         host.Close();
     }
+
+    private static void CheckTranslations(Action<bool, string> check)
+    {
+        var resources = new System.Resources.ResourceManager("FM26SimpleEditor.Resources.Strings", typeof(L10n).Assembly);
+        string[] context = ["ClubFinancesTab", "ClubBalance", "SaveClubBalance", "StaffFirstTeam",
+            "StaffSubteamSlot", "StaffAdditionalSquad", "StaffSecondaryJob", "StaffUnmappedJob",
+            "StaffJobPreferenceScore", "StaffJobPreferences", "StaffJobPreferencesNote", "RecruitJobPreference",
+            "PlanAttributeComparison", "StaffCoachingEstimate", "Backend_ClubFinanceHistory", "Backend_ClubTrainingAssignments",
+            "Backend_StaffClub", "Backend_StaffProfiles", "Backend_StaffRows", "Backend_StaffPeople"];
+        var keys = L10n.Keys.Where(k => k.StartsWith("ClubOverview", StringComparison.Ordinal)
+            || k.StartsWith("Finance", StringComparison.Ordinal) || k.StartsWith("Training", StringComparison.Ordinal)
+            || k.StartsWith("CoachingCategory_", StringComparison.Ordinal) || k.StartsWith("StaffJob_", StringComparison.Ordinal))
+            .Concat(context).Append("ClubTrainingTab").Distinct();
+        string original = L10n.Language;
+        try
+        {
+            foreach (string language in new[] { "en", "fr", "de" })
+            {
+                var set = resources.GetResourceSet(System.Globalization.CultureInfo.GetCultureInfo(language), true, false)!;
+                var missing = keys.Where(k => string.IsNullOrWhiteSpace(set.GetString(k))).ToArray();
+                check(missing.Length == 0, language + " club overview labels without fallback: " + string.Join(", ", missing));
+                L10n.SetLanguage(language);
+                check(L10n.Backend("Lettura dello storico finanziario") == set.GetString("Backend_ClubFinanceHistory")
+                    && L10n.Backend("Lettura delle assegnazioni di allenamento") == set.GetString("Backend_ClubTrainingAssignments"),
+                    language + " finance and coaching progress messages");
+            }
+        }
+        finally { L10n.SetLanguage(original); }
+    }
+
 }

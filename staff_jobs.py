@@ -90,6 +90,33 @@ def fm27_job_fields(code):
     return fields
 
 
+def preferred_jobs(ratings):
+    """Use fmsave's named fields; keep zero distinct from a missing rating."""
+    if ratings is None:
+        return {}
+    fields = ('manager', 'assistant_manager', 'coach', 'fitness_coach', 'goalkeeping_coach',
+              'set_piece_coach', 'physio', 'sports_scientist', 'director_of_football',
+              'technical_director', 'head_of_youth_development', 'scout', 'loan_manager',
+              'chief_data_analyst')
+    keys = {'head_of_youth_development': 'head_youth_development',
+            'chief_data_analyst': 'head_performance_analyst'}
+    return {keys.get(field, field): value for field in fields
+            if type(value := getattr(ratings, field, None)) is int and 0 <= value <= 20}
+
+
+def additional_staff_jobs(person, job):
+    ratings = {**job.get('jobPreferences', {}), **preferred_jobs(getattr(person, 'job_ratings', None))}
+    extra = getattr(person, 'secondary_job', None)
+    if extra is None:
+        return dict(job, jobPreferences=ratings)
+    code = extra.raw
+    secondary = fm27_job_fields(code)
+    key = secondary.get('jobTitleKey') or secondary.get('jobKey')
+    if code & 254 == 86:
+        key = 'loan_manager'
+    return dict(job, jobPreferences=ratings, secondaryJobKey=key, secondaryJobCode=code)
+
+
 class StaffJobReader:
     def __init__(self, store):
         from fmsave.readers.staff import find_staff_layouts

@@ -1,0 +1,65 @@
+using FM26SimpleEditor;
+
+internal static class ClubOverviewChecks
+{
+    private static IEnumerable<Control> All(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(All(x)));
+
+    public static void Run(Action<bool, string> check)
+    {
+        using var host = new Form { Size = new Size(1100, 750) };
+        using var squad = new MySquadPanel { Dock = DockStyle.Fill };
+        host.Controls.Add(squad); host.Show(); Application.DoEvents();
+        var views = All(squad).OfType<TabControl>().First();
+        var requests = new List<string>();
+        var club = new ManagedSquad
+        {
+            ClubUid = 10, Balance = 500, FirstTeamId = 20, TeamIds = [20, 21],
+            Teams = [new() { TeamId = 20, Slot = 0 }, new() { TeamId = 21, Slot = 1, Name = "U20" }]
+        };
+        squad.ClubOverviewRequested += (id, kind) => { if (id == 10) requests.Add(kind); };
+        squad.SetData(new MySquadResult { Status = "ready", Clubs = [club] });
+        check(requests.Count == 0, "club extension does not load on the roster tab");
+        views.SelectedIndex = 6;
+        check(requests.SequenceEqual(new[] { "finance" }), "finance history loads on demand");
+        var finance = All(squad).OfType<DataGridView>().Single(g => g.Name == "ClubFinanceMonths");
+        squad.SetClubOverview(new()
+        {
+            ClubUid = 10, Kind = "finance", Status = "ready",
+            Months = [new() { Month = new(2028, 1, 1), Income = 20, Expenditure = 30, Net = -10 },
+                      new() { Month = new(2028, 2, 1), Income = 40, Expenditure = 5, Net = 35 }]
+        });
+        check(finance.Rows.Count == 2 && (long)finance.Rows[0].Cells["FinanceNet"].Value! == 35L,
+            "monthly finance grid orders months newest first and preserves numeric values");
+        var save = All(squad).OfType<Button>().Single(b => b.Name == "SaveClubBalance");
+        check(save.Enabled, "the current balance remains editable when reading history");
+
+        views.SelectedIndex = 7;
+        check(requests.SequenceEqual(new[] { "finance", "training" }), "training assignments load on demand");
+        StaffRow Coach(uint uid, uint team, string name, int attribute) => new()
+        {
+            Uid = uid, Name = name, TeamId = team, HasContract = true, JobKey = "fitness_coach",
+            Attributes = new() { ["coaching_fitness"] = attribute, 
+                ["motivating"] = attribute, ["determination"] = attribute, ["discipline"] = attribute }
+        };
+        squad.SetClubOverview(new()
+        {
+            ClubUid = 10, Kind = "training", Status = "ready",
+            Staff = [Coach(1, 20, "Assigned", 10), Coach(2, 20, "Stronger", 20), Coach(3, 21, "Youth", 19)],
+            Teams = [new() { TeamId = 20, Assignments = [new() { StaffUid = 1, Categories = ["Fitness"] }] },
+                     new() { TeamId = 21, Assignments = null }]
+        });
+        var coaching = All(squad).OfType<DataGridView>().Single(g => g.Name == "ClubTrainingAssignments");
+        DataGridViewRow Fitness() => coaching.Rows.Cast<DataGridViewRow>().Single(r => (string?)r.Cells["TrainingCategory"].Value == L10n.Get("CoachingCategory_Fitness"));
+        check(coaching.Rows.Count == 9 && Fitness().Cells["TrainingAssigned"].Value!.ToString()!.Contains("Assigned") &&
+            Fitness().Cells["TrainingAlternatives"].Value!.ToString()!.Contains("Stronger") &&
+            !Fitness().Cells["TrainingAlternatives"].Value!.ToString()!.Contains("Youth"),
+            "training compares the saved coach with alternatives from the selected squad");
+        All(squad).OfType<ComboBox>().Single(c => c.Name == "TrainingTeam").SelectedIndex = 1;
+        check((string?)Fitness().Cells["TrainingAssigned"].Value == "—" &&
+            Fitness().Cells["TrainingAlternatives"].Value!.ToString()!.Contains("Youth"),
+            "unknown assignments and eligible alternatives stay separate");
+        squad.ClearForSave(false);
+        check(coaching.Rows.Count == 0 && finance.Rows.Count == 0, "switching saves clears club data");
+        host.Close();
+    }
+}

@@ -2739,4 +2739,76 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="OptionsCheckUpdates" xml:space="preserve">
     <value>Check for updates at startup (once a day)</value>
   </data>
+  <data name="ClubTrainingTab" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="ClubOverviewLoading" xml:space="preserve">
+    <value>Reading club data…</value>
+  </data>
+  <data name="ClubOverviewLoaded" xml:space="preserve">
+    <value>Club data loaded</value>
+  </data>
+  <data name="ClubOverviewUnavailable" xml:space="preserve">
+    <value>Club data unavailable</value>
+  </data>
+  <data name="FinanceMonth" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="FinanceIncome" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="FinanceExpenditure" xml:space="preserve">
+    <value>Expenditure</value>
+  </data>
+  <data name="FinanceNet" xml:space="preserve">
+    <value>Net result</value>
+  </data>
+  <data name="FinanceTransferSpend" xml:space="preserve">
+    <value>Net transfer spending</value>
+  </data>
+  <data name="FinanceWages" xml:space="preserve">
+    <value>Wage expenditure</value>
+  </data>
+  <data name="FinanceMonthlyNote" xml:space="preserve">
+    <value>Monthly income and expenditure in the save’s base currency. History is read-only.</value>
+  </data>
+  <data name="FinanceMonthlyUnavailable" xml:space="preserve">
+    <value>Monthly history is unavailable for this club.</value>
+  </data>
+  <data name="TrainingTeam" xml:space="preserve">
+    <value>Team to review</value>
+  </data>
+  <data name="TrainingCategory" xml:space="preserve">
+    <value>Training category</value>
+  </data>
+  <data name="TrainingAssigned" xml:space="preserve">
+    <value>Assigned coaches</value>
+  </data>
+  <data name="TrainingAlternatives" xml:space="preserve">
+    <value>Other coaches on this team</value>
+  </data>
+  <data name="TrainingUnavailable" xml:space="preserve">
+    <value>Training data is unavailable for this club.</value>
+  </data>
+  <data name="TrainingAssignmentsUnconfirmed" xml:space="preserve">
+    <value>Assignments could not be read for this team. Stars are estimates.</value>
+  </data>
+  <data name="TrainingEstimateNote" xml:space="preserve">
+    <value>Up to three internal alternatives per category. Stars are estimates and do not account for workload.</value>
+  </data>
+  <data name="TrainingNoAssignment" xml:space="preserve">
+    <value>No recorded assignment</value>
+  </data>
+  <data name="TrainingUnknownCoach" xml:space="preserve">
+    <value>Unidentified coach ({0})</value>
+  </data>
+  <data name="StaffSecondaryJob" xml:space="preserve">
+    <value>Secondary job</value>
+  </data>
+  <data name="StaffUnmappedJob" xml:space="preserve">
+    <value>Unidentified job ({0})</value>
+  </data>
+  <data name="StaffJob_loan_manager" xml:space="preserve">
+    <value>Loan manager</value>
+  </data>
 </root>

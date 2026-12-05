@@ -1050,4 +1050,76 @@
   <data name="UpdatePrivacy" xml:space="preserve">
     <value>Die Suche ruft die öffentliche GitHub-Version ab. Sie sendet keine Spielstände und installiert keine Updates.</value>
   </data>
+  <data name="ClubTrainingTab" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="ClubOverviewLoading" xml:space="preserve">
+    <value>Vereinsdaten werden gelesen…</value>
+  </data>
+  <data name="ClubOverviewLoaded" xml:space="preserve">
+    <value>Vereinsdaten geladen</value>
+  </data>
+  <data name="ClubOverviewUnavailable" xml:space="preserve">
+    <value>Vereinsdaten nicht verfügbar</value>
+  </data>
+  <data name="FinanceMonth" xml:space="preserve">
+    <value>Monat</value>
+  </data>
+  <data name="FinanceIncome" xml:space="preserve">
+    <value>Einnahmen</value>
+  </data>
+  <data name="FinanceExpenditure" xml:space="preserve">
+    <value>Ausgaben</value>
+  </data>
+  <data name="FinanceNet" xml:space="preserve">
+    <value>Nettoergebnis</value>
+  </data>
+  <data name="FinanceTransferSpend" xml:space="preserve">
+    <value>Nettotransferausgaben</value>
+  </data>
+  <data name="FinanceWages" xml:space="preserve">
+    <value>Personalausgaben</value>
+  </data>
+  <data name="FinanceMonthlyNote" xml:space="preserve">
+    <value>Monatliche Einnahmen und Ausgaben in der Spielstandwährung. Der Verlauf ist schreibgeschützt.</value>
+  </data>
+  <data name="FinanceMonthlyUnavailable" xml:space="preserve">
+    <value>Kein Monatsverlauf für diesen Verein verfügbar.</value>
+  </data>
+  <data name="TrainingTeam" xml:space="preserve">
+    <value>Mannschaft zur Analyse</value>
+  </data>
+  <data name="TrainingCategory" xml:space="preserve">
+    <value>Trainingskategorie</value>
+  </data>
+  <data name="TrainingAssigned" xml:space="preserve">
+    <value>Zugewiesene Trainer</value>
+  </data>
+  <data name="TrainingAlternatives" xml:space="preserve">
+    <value>Weitere Trainer der Mannschaft</value>
+  </data>
+  <data name="TrainingUnavailable" xml:space="preserve">
+    <value>Keine Trainingsdaten für diesen Verein verfügbar.</value>
+  </data>
+  <data name="TrainingAssignmentsUnconfirmed" xml:space="preserve">
+    <value>Die Zuweisungen dieser Mannschaft konnten nicht gelesen werden. Sterne sind Schätzungen.</value>
+  </data>
+  <data name="TrainingEstimateNote" xml:space="preserve">
+    <value>Bis zu drei interne Alternativen je Kategorie. Die Sterne sind Schätzungen und berücksichtigen die Arbeitsbelastung nicht.</value>
+  </data>
+  <data name="TrainingNoAssignment" xml:space="preserve">
+    <value>Keine Zuweisung gespeichert</value>
+  </data>
+  <data name="TrainingUnknownCoach" xml:space="preserve">
+    <value>Unbekannter Trainer ({0})</value>
+  </data>
+  <data name="StaffSecondaryJob" xml:space="preserve">
+    <value>Nebenfunktion</value>
+  </data>
+  <data name="StaffUnmappedJob" xml:space="preserve">
+    <value>Unbekannte Funktion ({0})</value>
+  </data>
+  <data name="StaffJob_loan_manager" xml:space="preserve">
+    <value>Leihkoordinator</value>
+  </data>
 </root>

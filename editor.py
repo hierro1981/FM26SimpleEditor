@@ -17,6 +17,7 @@ from operation_progress import ProgressReporter, report, scaled
 from history_reader import embedded_history
 from save_compatibility import capabilities, require_writable
 from my_squad import read_my_squad
+from club_overview import read_club_overview
 from staff_reader import read_my_staff
 from staff_recruitment import read_staff_recruitment
 from tactics_reader import read_my_tactics
@@ -475,7 +476,7 @@ def serve():
             try:
                 request = json.loads(line)
                 command = request.get("command")
-                progress = ProgressReporter() if command in {"open", "save", "save_balance", "inspect", "my_squad", "my_staff", "my_tactics", "staff_recruitment"} else None
+                progress = ProgressReporter() if command in {"open", "save", "save_balance", "inspect", "my_squad", "my_staff", "my_tactics", "staff_recruitment", "club_overview"} else None
                 if command == "open":
                     new_store = PlayerStore(request["source"], scaled(progress, 0, 95))
                     if store is not None:
@@ -492,6 +493,8 @@ def serve():
                     result = search_rows(store.rows, request, store.save.info.game_date)
                 elif command == "staff_recruitment":
                     result = read_staff_recruitment(store, request.get("clubUid"), scaled(progress, 0, 95))
+                elif command == "club_overview":
+                    result = read_club_overview(store, request.get("clubUid"), request.get("kind"), scaled(progress, 0, 95))
                 elif command == "my_staff":
                     result = read_my_staff(store, request.get("clubUid"), scaled(progress, 0, 95))
                 elif command == "my_tactics":

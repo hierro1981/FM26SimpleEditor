@@ -25,6 +25,10 @@ public sealed class MySquadPanel : UserControl
     private readonly Label advice = new() { AutoSize = true, ForeColor = Color.DimGray };
     private readonly Button open = new() { Text = L10n.Get("Text_9337b648a0e1"), AutoSize = true };
     private readonly Button openRanked = new() { Text = L10n.Get("Text_9337b648a0e1"), AutoSize = true };
+    private readonly ClubFinancePanel financeHistory = new();
+    private readonly ClubTrainingPanel training = new();
+    private readonly TabPage financesTab = new(L10n.Get("ClubFinancesTab"));
+    private readonly TabPage trainingTab = new(L10n.Get("ClubTrainingTab"));
     private readonly StaffPanel staff = new();
     private readonly StaffRecruitmentPanel recruitment = new();
     private readonly StaffPlanningPanel planning = new();
@@ -44,6 +48,7 @@ public sealed class MySquadPanel : UserControl
     private bool defaultOrder = true;
     private bool descending;
     public event Action<uint>? StaffRequested;
+    public event Action<uint, string>? ClubOverviewRequested;
     public event Action<uint, long, long>? BalanceSaveRequested;
     private readonly NumericUpDown balanceValue = new() { Minimum = int.MinValue, Maximum = int.MaxValue, ThousandsSeparator = true, Width = 155 };
     private readonly Button balanceSave = new() { Name = "SaveClubBalance", AutoSize = true };
@@ -102,11 +107,15 @@ public sealed class MySquadPanel : UserControl
             staff.ClearForClub(SelectedClub?.ClubUid); recruitment.ClearForClub(SelectedClub?.ClubUid);
             planning.ClearForClub(SelectedClub?.ClubUid); EnsureStaffLoaded(); EnsureRecruitmentLoaded();
         };
-        tabs.SelectedIndexChanged += (_, _) => { scope.Enabled = includeLoans.Enabled = data.Status == "ready" && data.Clubs.Count > 0 && tabs.SelectedTab != staffTab && tabs.SelectedTab != recruitmentTab && tabs.SelectedTab != planningTab; EnsureStaffLoaded(); EnsureTacticsLoaded(); EnsureRecruitmentLoaded(); };
-        var financesTab = new TabPage(L10n.Get("ClubFinancesTab"));
+        tabs.SelectedIndexChanged += (_, _) => { scope.Enabled = includeLoans.Enabled = data.Status == "ready" && data.Clubs.Count > 0 && tabs.SelectedTab != staffTab && tabs.SelectedTab != recruitmentTab && tabs.SelectedTab != planningTab && tabs.SelectedTab != financesTab && tabs.SelectedTab != trainingTab; EnsureStaffLoaded(); EnsureTacticsLoaded(); EnsureRecruitmentLoaded(); EnsureClubOverviewLoaded(); };
         var financeTools = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(12) };
-        financeTools.Controls.AddRange([balance, balanceValue, balanceSave]); financesTab.Controls.Add(financeTools);
-        tabs.TabPages.AddRange([listTab, roleTab, staffTab, tacticsTab, recruitmentTab, planningTab, financesTab]); root.Controls.Add(tabs, 0, 3);
+        financeTools.Controls.AddRange([balance, balanceValue, balanceSave]); var financeLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        financeLayout.ColumnStyles.Add(new(SizeType.Percent, 100));
+        financeLayout.RowStyles.Add(new(SizeType.AutoSize));
+        financeLayout.RowStyles.Add(new(SizeType.Percent, 100));
+        financeLayout.Controls.Add(financeTools, 0, 0); financeLayout.Controls.Add(financeHistory, 0, 1);
+        financesTab.Controls.Add(financeLayout); trainingTab.Controls.Add(training);
+        tabs.TabPages.AddRange([listTab, roleTab, staffTab, tacticsTab, recruitmentTab, planningTab, financesTab, trainingTab]); root.Controls.Add(tabs, 0, 3);
         var list = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(6) };
         list.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         list.RowStyles.Add(new RowStyle(SizeType.AutoSize)); list.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); list.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -165,7 +174,7 @@ public sealed class MySquadPanel : UserControl
         ranking.Columns[6].Name = "Ca"; ranking.Columns[7].Name = "Pa"; ranking.Columns[7].DefaultCellStyle.NullValue = "—";
         ranking.Columns[4].CellTemplate = new StarRatingCell();
         ranking.Columns[4].DefaultCellStyle.Format = "0.0"; ranking.RowTemplate.Height = 41;
-        club.SelectedIndexChanged += (_, _) => { if (!binding) { staff.ClearForClub(SelectedClub?.ClubUid); recruitment.ClearForClub(SelectedClub?.ClubUid); planning.ClearForClub(SelectedClub?.ClubUid); tactics.ClearForClub(SelectedClub?.ClubUid); RebuildScopes(reset: true); RefreshView(); } };
+        club.SelectedIndexChanged += (_, _) => { if (!binding) { staff.ClearForClub(SelectedClub?.ClubUid); recruitment.ClearForClub(SelectedClub?.ClubUid); planning.ClearForClub(SelectedClub?.ClubUid); tactics.ClearForClub(SelectedClub?.ClubUid); ResetClubOverview(); RebuildScopes(reset: true); RefreshView(); } };
         includeLoans.CheckedChanged += (_, _) => { if (!binding) RefreshView(); };
         scope.SelectedIndexChanged += (_, _) => { if (!binding) RefreshView(); };
         search.TextChanged += (_, _) => { if (!binding) RefreshRoster(); };
@@ -240,19 +249,19 @@ public sealed class MySquadPanel : UserControl
 
     public void ClearForSave(bool loaded)
     {
-        hasSave = loaded; data = new(); defaultOrder = true; sortField = "MainPosition"; descending = false; staff.ClearForClub(null); recruitment.ClearForClub(null); planning.ClearForClub(null); tactics.ClearForClub(null); binding = true; club.Items.Clear(); search.Clear(); RebuildScopes(reset: true); binding = false; RefreshView();
+        hasSave = loaded; data = new(); defaultOrder = true; sortField = "MainPosition"; descending = false; staff.ClearForClub(null); recruitment.ClearForClub(null); planning.ClearForClub(null); tactics.ClearForClub(null); binding = true; club.Items.Clear(); ResetClubOverview(); search.Clear(); RebuildScopes(reset: true); binding = false; RefreshView();
     }
     public void SetData(MySquadResult result)
     {
         uint? previous = SelectedClub?.ClubUid;
         hasSave = true; data = result; binding = true; club.Items.Clear(); club.Items.AddRange(result.Clubs.Cast<object>().ToArray());
         if (club.Items.Count > 0) club.SelectedIndex = Math.Max(0, result.Clubs.FindIndex(c => c.ClubUid == previous));
-        staff.ClearForClub(SelectedClub?.ClubUid); recruitment.ClearForClub(SelectedClub?.ClubUid); planning.ClearForClub(SelectedClub?.ClubUid); tactics.ClearForClub(SelectedClub?.ClubUid); RebuildScopes();
+        staff.ClearForClub(SelectedClub?.ClubUid); recruitment.ClearForClub(SelectedClub?.ClubUid); planning.ClearForClub(SelectedClub?.ClubUid); tactics.ClearForClub(SelectedClub?.ClubUid); ResetClubOverview(); RebuildScopes();
         binding = false; RefreshView();
     }
     public void SetLanguage()
     {
-        L10n.Apply(this); staff.SetLanguage(); tactics.SetLanguage(); recruitment.SetLanguage(); planning.SetLanguage(); binding = true;
+        L10n.Apply(this); staff.SetLanguage(); tactics.SetLanguage(); recruitment.SetLanguage(); planning.SetLanguage(); financeHistory.RefreshData(); training.RefreshData(); binding = true;
         RebuildScopes();
         position.Items.Clear(); position.Items.AddRange(PositionScheme.Order.Select(key => (object)new PositionChoice(key)).ToArray());
         secondPosition.Items.Clear(); secondPosition.Items.Add(new PositionChoice("")); secondPosition.Items.AddRange(PositionScheme.Order.Select(key => (object)new PositionChoice(key)).ToArray());
@@ -300,15 +309,36 @@ public sealed class MySquadPanel : UserControl
         // Enabled getters include ancestor state; the main form disables tabs during loading.
         // Store the desired state from the data rather than reading a temporarily disabled peer.
         bool ready = data.Status == "ready" && data.Clubs.Count > 0;
-        includeLoans.Enabled = ready && views.SelectedTab != staffTab && views.SelectedTab != recruitmentTab && views.SelectedTab != planningTab;
+        includeLoans.Enabled = ready && views.SelectedTab != staffTab && views.SelectedTab != recruitmentTab && views.SelectedTab != planningTab && views.SelectedTab != financesTab && views.SelectedTab != trainingTab;
         roleTips.SetToolTip(includeLoans, L10n.Get("IncludeOutgoingLoansHint"));
-        club.Enabled = ready; scope.Enabled = ready && views.SelectedTab != staffTab && views.SelectedTab != recruitmentTab && views.SelectedTab != planningTab;
+        club.Enabled = ready; scope.Enabled = ready && views.SelectedTab != staffTab && views.SelectedTab != recruitmentTab && views.SelectedTab != planningTab && views.SelectedTab != financesTab && views.SelectedTab != trainingTab;
         scope.AccessibleDescription = L10n.Get("MySquadTeamNamesHint");
         club.AccessibleDescription = data.FirstHumanOnly ? L10n.Get("MySquadFirstHuman") : "";
         roleTips.SetToolTip(scope, scope.AccessibleDescription);
         roleTips.SetToolTip(club, club.AccessibleDescription);
-        RefreshRoster(); RefreshRanking(); tactics.SetMembers(Members); EnsureStaffLoaded(); EnsureTacticsLoaded(); EnsureRecruitmentLoaded();
+        RefreshRoster(); RefreshRanking(); tactics.SetMembers(Members); EnsureStaffLoaded(); EnsureTacticsLoaded(); EnsureRecruitmentLoaded(); EnsureClubOverviewLoaded();
     }
+    private void ResetClubOverview()
+    {
+        financeHistory.SetData(null); training.SetData(SelectedClub, null);
+    }
+
+    public void SetClubOverview(ClubOverviewResult result)
+    {
+        if (SelectedClub is not ManagedSquad current || current.ClubUid != result.ClubUid) return;
+        if (result.Kind == "finance") financeHistory.SetData(result);
+        else if (result.Kind == "training") training.SetData(current, result);
+    }
+
+    public void EnsureClubOverviewLoaded()
+    {
+        if (binding || data.Status != "ready" || SelectedClub is not ManagedSquad selected) return;
+        if (views.SelectedTab == financesTab && !financeHistory.LoadedFor(selected.ClubUid))
+            ClubOverviewRequested?.Invoke(selected.ClubUid, "finance");
+        if (views.SelectedTab == trainingTab && !training.LoadedFor(selected.ClubUid))
+            ClubOverviewRequested?.Invoke(selected.ClubUid, "training");
+    }
+
     public void RefreshOptions() => RefreshView();
     public void SetRecruitmentData(StaffRecruitmentResult result) { recruitment.SetData(result); planning.SetMarket(result); }
     public void EnsureRecruitmentLoaded()

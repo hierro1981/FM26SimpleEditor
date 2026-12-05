@@ -147,6 +147,7 @@ def read_my_staff(store, club_uid, progress=None):
                 job_reader = StaffJobReader(store)
             except (AttributeError, ValueError, LookupError):
                 pass
+        from staff_jobs import additional_staff_jobs
         result = []
         for index, person in enumerate(decoded):
             # fmsave assigns staff paid by a parent but listed at an affiliate to
@@ -179,7 +180,7 @@ def read_my_staff(store, club_uid, progress=None):
                     pa=ability.potential if ability else None,
                     personality=values(person.personality, PERSONALITY),
                     attributes=attributes,
-                    preferences=preferences, reputation=reputation, **team_fields(person, teams, allow_role_team=edition(store.save.info) == "FM27"), **job))
+                    preferences=preferences, reputation=reputation, **team_fields(person, teams, allow_role_team=edition(store.save.info) == "FM27"), **additional_staff_jobs(person, job)))
             if person.club_uid in associated or (index + 1) % 1000 == 0 or index + 1 == len(decoded):
                 report(progress, 10 + 90 * (index + 1) / max(1, len(decoded)),
                        'Preparazione elenco dello staff', index + 1, len(decoded), 'persone')

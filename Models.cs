@@ -240,6 +240,10 @@ public sealed class StaffRow
     public bool IsHumanManager { get; set; }
     public bool HasContract { get; set; }
     public int? JobCode { get; set; }
+    public int? SecondaryJobCode { get; set; }
+    public string? SecondaryJobKey { get; set; }
+    [JsonIgnore] public string SecondaryRoleDisplay => SecondaryJobKey is string key && L10n.Keys.Contains("StaffJob_" + key)
+        ? L10n.Get("StaffJob_" + key) : SecondaryJobCode is int code ? L10n.Format("StaffUnmappedJob", code) : "—";
     public string? JobKey { get; set; }
     public string? JobTitleKey { get; set; }
     public bool JobFamilyOnly { get; set; }

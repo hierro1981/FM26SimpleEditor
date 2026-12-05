@@ -166,6 +166,7 @@ public sealed class MainForm : Form
         mySquad.QuickComparisonRequested += async (first, second) => await ComparePair(first, second);
         mySquad.BalanceSaveRequested += async (uid, old, value) => await SaveClubBalance(uid, old, value);
         mySquad.StaffRequested += async uid => await RefreshStaff(uid);
+        mySquad.ClubOverviewRequested += async (uid, kind) => await RefreshClubOverview(uid, kind);
         mySquad.RecruitmentRequested += async uid => await RefreshStaffRecruitment(uid);
         mySquad.TacticsRequested += async uid => await RefreshTactics(uid);
         mySquad.ReloadRequested += async () => { mySquadLoaded = false; await RefreshMySquad(); };
@@ -588,7 +589,25 @@ public sealed class MainForm : Form
             state.Text = L10n.Get("MySquadLoaded");
         }
         catch (Exception exc) { Error(L10n.Get("MySquadLoadError"), exc); }
-        finally { SetBusy(false); mySquad.EnsureStaffLoaded(); mySquad.EnsureTacticsLoaded(); mySquad.EnsureRecruitmentLoaded(); }
+        finally { SetBusy(false); mySquad.EnsureStaffLoaded(); mySquad.EnsureTacticsLoaded(); mySquad.EnsureRecruitmentLoaded(); mySquad.EnsureClubOverviewLoaded(); }
+    }
+
+    private async Task RefreshClubOverview(uint clubUid, string kind)
+    {
+        if (busy || binding || catalog.Count == 0) return;
+        SetBusy(true, L10n.Get("ClubOverviewLoading"), determinate: true);
+        try
+        {
+            var result = await backend.Send<ClubOverviewResult>(new { command = "club_overview", clubUid, kind }, ReportProgress);
+            mySquad.SetClubOverview(result);
+            state.Text = L10n.Get(result.Status == "ready" ? "ClubOverviewLoaded" : "ClubOverviewUnavailable");
+        }
+        catch (Exception exc)
+        {
+            mySquad.SetClubOverview(new() { ClubUid = clubUid, Kind = kind, Status = "unavailable", Error = exc.Message });
+            state.Text = L10n.Get("ClubOverviewUnavailable");
+        }
+        finally { SetBusy(false); }
     }
 
     private async Task RefreshStaffRecruitment(uint clubUid)

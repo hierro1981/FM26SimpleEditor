@@ -325,6 +325,16 @@ public sealed class StaffPlanningPanel : UserControl
             int index = attributes.Rows.Add(L10n.Get("StaffAttribute_" + key), a, b, a.HasValue && b.HasValue ? (b.Value - a.Value).ToString("+0;-0;0", L10n.Culture) : "—", StaffPlanning.AttributeStars(a), StaffPlanning.AttributeStars(b));
             if (a.HasValue && b.HasValue) attributes.Rows[index].Cells["Delta"].Style.ForeColor = b > a ? Color.DarkGreen : b < a ? Color.Firebrick : SystemColors.ControlText;
         }
+        if (row.Profile is StaffSearchProfile profile)
+        {
+            int? a = StaffRecruitment.JobPreference(row.Person, profile, StaffRecruitment.AnalystJob(row.Person));
+            int? b = candidate?.JobPreference;
+            if (a.HasValue || b.HasValue)
+                attributes.Rows.Add(L10n.Get("StaffJobPreferences") + " · " + profile.Label, a, b,
+                    a.HasValue && b.HasValue ? (b.Value - a.Value).ToString("+0;-0;0", L10n.Culture) : "—");
+        }
+        if (row.Person.SecondaryJobCode.HasValue || candidate?.Person.SecondaryJobCode.HasValue == true)
+            attributes.Rows.Add(L10n.Get("StaffSecondaryJob"), row.Person.SecondaryRoleDisplay, candidate?.Person.SecondaryRoleDisplay);
         attributes.ClearSelection();
         attributes.Columns["Current"].ToolTipText = row.Name; attributes.Columns["Alternative"].ToolTipText = candidate?.Name ?? "";
     }

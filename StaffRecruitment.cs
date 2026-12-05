@@ -26,7 +26,8 @@ public sealed record StaffCandidate(StaffRow Person, StaffSearchProfile Profile,
     public int? Ca => Person.Ca;
     public int? Pa => Person.Pa;
     public int? CurrentReputation => Person.CurrentReputation;
-    public int? JobPreference => StaffRecruitment.JobPreference(Person, Profile);
+    public int? TargetJobCode { get; init; }
+    public int? JobPreference => StaffRecruitment.JobPreference(Person, Profile, TargetJobCode);
     public int? Age => Person.Age;
     public int? YouthWork => StaffRecruitment.Attribute(Person, "working_with_youngsters");
     public long? Wage => Person.Wage;
@@ -102,10 +103,13 @@ public static class StaffRecruitment
     {
         null => profile.Key, "Goalkeeping" => "goalkeeping_coach", "Fitness" => "fitness_coach", "SetPieces" => "set_piece_coach", _ => "coach"
     };
-    public static int? JobPreference(StaffRow person, StaffSearchProfile profile) => person.JobPreferences.TryGetValue(DesiredJob(profile), out int value) && value is >= 1 and <= 20 ? value : null;
+    public static string JobPreferenceKey(StaffSearchProfile profile, int? analystCode = null) =>
+        profile.Key == "analyst" && analystCode == 62 ? "head_performance_analyst" : DesiredJob(profile);
+    public static int? JobPreference(StaffRow person, StaffSearchProfile profile, int? analystCode = null) =>
+        person.JobPreferences.TryGetValue(JobPreferenceKey(profile, analystCode), out int value) && value is >= 0 and <= 20 ? value : null;
     private static DateTime? Date(string? value) => DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
     private static bool Reputation(int? value) => value is >= 1 and <= 10000;
-    public static StaffInterestEstimate Estimate(StaffRow person, StaffSearchProfile profile, StaffRecruitmentResult destination, long offeredWage = 0)
+    public static StaffInterestEstimate Estimate(StaffRow person, StaffSearchProfile profile, StaffRecruitmentResult destination, long offeredWage = 0, int? targetJobCode = null)
     {
         var reasons = new List<string>(); int score = 0;
         var clock = Date(destination.GameDate); var end = Date(person.ContractEnd); var start = Date(person.ContractStart);
@@ -126,8 +130,8 @@ public static class StaffRecruitment
         else reasons.Add(L10n.Get("RecruitPersonalReputationMissing"));
         if (AnalystJob(person) is int analystCode)
             reasons.Add(L10n.Format("AnalystVariantContext", analystCode) + (person.JobFamilyOnly ? " " + L10n.Get("AnalystCategoryNote") : ""));
-        if (JobPreference(person, profile) is int preference)
-            reasons.Add(L10n.Format("RecruitJobPreference", L10n.Get("StaffJob_" + DesiredJob(profile)), preference));
+        if (JobPreference(person, profile, targetJobCode) is int preference)
+            reasons.Add(L10n.Format("RecruitJobPreference", L10n.Get("StaffJob_" + JobPreferenceKey(profile, targetJobCode)), preference));
         if (expired) { score += 12; reasons.Add(L10n.Get("RecruitExpired")); }
         else if (current && end.HasValue && clock.HasValue && end.Value <= clock.Value.AddMonths(6))
         { score += 8; reasons.Add(L10n.Get("RecruitExpiring")); }
@@ -216,10 +220,10 @@ public static class StaffRecruitment
             .Where(p => !StaffSquads.Youth(targetSquad) || !StaffSquads.UsesYouthWork(profile) ||
                 Attribute(p, "working_with_youngsters") is int youth && youth >= Math.Clamp(minimumYouthWork, 1, 20))
             .Select(p => (Person: p, Profile: profile.Key == "__all" ? CurrentProfile(p) ?? AllRoles : profile))
-            .Select(x => new StaffCandidate(x.Person, x.Profile, Quality(x.Person, x.Profile), StaffSquads.ForTarget(Estimate(x.Person, x.Profile, data, offeredWage), x.Person, targetSquad),
-                CoachingStars.Calculate(x.Person).Where(c => c.Score.HasValue).OrderByDescending(c => c.Score).FirstOrDefault()))
+            .Select(x => new StaffCandidate(x.Person, x.Profile, Quality(x.Person, x.Profile), StaffSquads.ForTarget(Estimate(x.Person, x.Profile, data, offeredWage, currentJobCode), x.Person, targetSquad),
+                CoachingStars.Calculate(x.Person).Where(c => c.Score.HasValue).OrderByDescending(c => c.Score).FirstOrDefault()) { TargetJobCode = currentJobCode })
             .Where(c => (ignoreInterest || c.Interest.Band != StaffInterest.Unlikely) &&
-                (string.IsNullOrWhiteSpace(search) || TextSearch.Contains(c.Name, search) || TextSearch.Contains(c.Club, search) || TextSearch.Contains(c.CurrentRole, search) || TextSearch.Contains(c.Team, search) || c.Person.TeamId?.ToString().Contains(search) == true || c.Person.Uid.ToString().Contains(search) || c.Person.Id?.ToString().Contains(search) == true))
+                (string.IsNullOrWhiteSpace(search) || TextSearch.Contains(c.Name, search) || TextSearch.Contains(c.Club, search) || TextSearch.Contains(c.CurrentRole, search) || c.Person.SecondaryJobCode.HasValue && TextSearch.Contains(c.Person.SecondaryRoleDisplay, search) || TextSearch.Contains(c.Team, search) || c.Person.TeamId?.ToString().Contains(search) == true || c.Person.Uid.ToString().Contains(search) || c.Person.Id?.ToString().Contains(search) == true))
             .OrderBy(c => StaffSquads.AssignmentPriority(c.Person, targetSquad)).ThenByDescending(c => c.Quality.HasValue).ThenByDescending(c => c.Quality).ThenByDescending(c => ignoreInterest ? 0 : c.Interest.Score).ThenBy(c => c.Name).ThenBy(c => c.Person.Uid).ToArray();
     }
 }

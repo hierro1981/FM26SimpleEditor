@@ -181,7 +181,9 @@ public sealed class StaffPanel : UserControl
         details.Rows[details.Rows.Count-1].Cells[2].ToolTipText = person.TeamTooltip;
         foreach (var pair in person.Reputation.Where(p => p.Value is >= 1 and <= 10000))
             details.Rows.Add(L10n.Get("StaffReputation"), L10n.Get("StaffReputation_" + pair.Key), pair.Value);
-        foreach (var pair in person.JobPreferences.Where(p => p.Value is >= 1 and <= 20 && L10n.Keys.Contains("StaffJob_" + p.Key)))
+        if (person.SecondaryJobCode.HasValue)
+            details.Rows.Add(L10n.Get("StaffContract"), L10n.Get("StaffSecondaryJob"), person.SecondaryRoleDisplay);
+        foreach (var pair in person.JobPreferences.Where(p => p.Value is >= 0 and <= 20 && L10n.Keys.Contains("StaffJob_" + p.Key)).OrderByDescending(p => p.Value))
             details.Rows.Add(L10n.Get("StaffJobPreferences"), L10n.Get("StaffJob_" + pair.Key), pair.Value);
         Add("StaffPersonality", "StaffPersonality_", person.Personality);
         Add("StaffAttributes", "StaffAttribute_", person.Attributes);

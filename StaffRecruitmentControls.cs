@@ -251,7 +251,9 @@ public sealed class StaffRecruitmentPanel : UserControl
             attributes.Rows.Add(L10n.Get("StaffAttribute_" + w.Key), StaffRecruitment.Attribute(c.Person, w.Key)?.ToString(L10n.Culture) ?? "—");
         foreach (var pair in c.Person.Reputation.Where(p => p.Value is >= 1 and <= 10000))
             attributes.Rows.Add(L10n.Get("StaffReputation") + " · " + L10n.Get("StaffReputation_" + pair.Key), pair.Value);
-        foreach (var pair in c.Person.JobPreferences.Where(p => p.Value is >= 1 and <= 20 && L10n.Keys.Contains("StaffJob_" + p.Key)))
+        if (c.Person.SecondaryJobCode.HasValue)
+            attributes.Rows.Add(L10n.Get("StaffSecondaryJob"), c.Person.SecondaryRoleDisplay);
+        foreach (var pair in c.Person.JobPreferences.Where(p => p.Value is >= 0 and <= 20 && L10n.Keys.Contains("StaffJob_" + p.Key)).OrderByDescending(p => p.Value))
             attributes.Rows.Add(L10n.Get("StaffJobPreferences") + " · " + L10n.Get("StaffJob_" + pair.Key), pair.Value);
         foreach (var r in CoachingStars.Calculate(c.Person)) coaching.Rows.Add(L10n.Get("CoachingCategory_" + r.Category.Key), (object?)r.Stars);
         foreach (DataGridViewRow row in coaching.Rows) foreach (DataGridViewCell cell in row.Cells) cell.ToolTipText = L10n.Get("StaffCoachingEstimate");

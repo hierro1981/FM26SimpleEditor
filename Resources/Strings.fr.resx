@@ -1050,4 +1050,76 @@
   <data name="UpdatePrivacy" xml:space="preserve">
     <value>La vérification consulte la version publique sur GitHub. Elle n’envoie aucune sauvegarde et n’installe aucune mise à jour.</value>
   </data>
+  <data name="ClubTrainingTab" xml:space="preserve">
+    <value>Entraînement</value>
+  </data>
+  <data name="ClubOverviewLoading" xml:space="preserve">
+    <value>Lecture des données du club…</value>
+  </data>
+  <data name="ClubOverviewLoaded" xml:space="preserve">
+    <value>Données du club chargées</value>
+  </data>
+  <data name="ClubOverviewUnavailable" xml:space="preserve">
+    <value>Données du club indisponibles</value>
+  </data>
+  <data name="FinanceMonth" xml:space="preserve">
+    <value>Mois</value>
+  </data>
+  <data name="FinanceIncome" xml:space="preserve">
+    <value>Recettes</value>
+  </data>
+  <data name="FinanceExpenditure" xml:space="preserve">
+    <value>Dépenses</value>
+  </data>
+  <data name="FinanceNet" xml:space="preserve">
+    <value>Résultat net</value>
+  </data>
+  <data name="FinanceTransferSpend" xml:space="preserve">
+    <value>Dépenses nettes de transferts</value>
+  </data>
+  <data name="FinanceWages" xml:space="preserve">
+    <value>Masse salariale</value>
+  </data>
+  <data name="FinanceMonthlyNote" xml:space="preserve">
+    <value>Recettes et dépenses mensuelles dans la devise de la sauvegarde. Historique en lecture seule.</value>
+  </data>
+  <data name="FinanceMonthlyUnavailable" xml:space="preserve">
+    <value>Historique mensuel indisponible pour ce club.</value>
+  </data>
+  <data name="TrainingTeam" xml:space="preserve">
+    <value>Équipe à examiner</value>
+  </data>
+  <data name="TrainingCategory" xml:space="preserve">
+    <value>Catégorie d’entraînement</value>
+  </data>
+  <data name="TrainingAssigned" xml:space="preserve">
+    <value>Préparateurs affectés</value>
+  </data>
+  <data name="TrainingAlternatives" xml:space="preserve">
+    <value>Autres préparateurs de l’équipe</value>
+  </data>
+  <data name="TrainingUnavailable" xml:space="preserve">
+    <value>Données d’entraînement indisponibles pour ce club.</value>
+  </data>
+  <data name="TrainingAssignmentsUnconfirmed" xml:space="preserve">
+    <value>Les affectations de cette équipe sont illisibles. Les étoiles sont des estimations.</value>
+  </data>
+  <data name="TrainingEstimateNote" xml:space="preserve">
+    <value>Jusqu’à trois alternatives internes par catégorie. Les étoiles sont des estimations qui ne tiennent pas compte de la charge de travail.</value>
+  </data>
+  <data name="TrainingNoAssignment" xml:space="preserve">
+    <value>Aucune affectation enregistrée</value>
+  </data>
+  <data name="TrainingUnknownCoach" xml:space="preserve">
+    <value>Préparateur non identifié ({0})</value>
+  </data>
+  <data name="StaffSecondaryJob" xml:space="preserve">
+    <value>Fonction secondaire</value>
+  </data>
+  <data name="StaffUnmappedJob" xml:space="preserve">
+    <value>Fonction non identifiée ({0})</value>
+  </data>
+  <data name="StaffJob_loan_manager" xml:space="preserve">
+    <value>Responsable des prêts</value>
+  </data>
 </root>

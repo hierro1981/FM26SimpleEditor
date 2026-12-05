@@ -73,6 +73,7 @@ internal static class Checks
             CommentaryChecks();
             UiChecks();
             LocalizationChecks.Run(Check);
+            ClubOverviewChecks.Run(Check);
             PlayerToolsChecks.Run(Check);
             HistoryInteractionChecks.Run(Check);
             MySquadChecks.Run(Check);

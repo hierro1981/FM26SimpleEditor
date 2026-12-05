@@ -61,7 +61,7 @@ def recruitment_pool(store, progress=None):
     recovered = recover_staff(store, {p.uid for p in people}, progress)
     report(progress, 30, 'Indicizzazione degli attributi dello staff')
     blocks, layout = indexed_blocks(store)
-    from staff_jobs import StaffJobReader
+    from staff_jobs import StaffJobReader, additional_staff_jobs
     jobs = StaffJobReader(store)
     clubs = {club.uid: club for club in store.save.clubs()}
     teams = team_index(clubs, read_team_types(store, clubs))
@@ -93,7 +93,7 @@ def recruitment_pool(store, progress=None):
             preferences={**values(person.preferences, PREFERENCES), **preferences_at_block(store.raw, block, layout)},
             reputation=reputation_at_block(store.raw, block, layout),
             **team_fields(person, teams, allow_role_team=edition(store.save.info) == "FM27"),
-            **jobs.read(person, block[0] if block else None)))
+            **additional_staff_jobs(person, jobs.read(person, block[0] if block else None))))
         if (i+1) % 500 == 0 or i+1 == len(people):
             report(progress, 40+50*(i+1)/max(1,len(people)), 'Preparazione candidati staff', i+1, len(people), 'persone')
     # Keep all employment rows: interest uses the strongest current employer,

@@ -52,6 +52,7 @@ def recover_staff(store, employed_uids, progress=None):
     from fmsave.readers.persons import build_person_block_decoder
     from staff_reader import values, PERSONALITY, attributes_at_block, reputation_at_block, preferences_at_block
     from operation_progress import report
+    from staff_jobs import preferred_jobs
     layouts = native.find_staff_layouts(store.save.info.section_schemas, store.save.info.build)
     layout = layouts.staff
     raw = store.raw
@@ -102,6 +103,7 @@ def recover_staff(store, employed_uids, progress=None):
             hasContract=False, isHumanManager=False, noClubRecord=True,
             possibleBoardReference=possible_board_reference(raw, ability_at, club_index) is not None,
             ca=block.ability.current, pa=block.ability.potential,
+            jobPreferences=preferred_jobs(native._read_job_ratings(raw, header, decoder.last_block_start, layouts)),
             attributes=attributes, personality=values(personality, PERSONALITY),
             reputation=reputation_at_block(raw, (header, ability_at), layout),
             preferences=preferences_at_block(raw, (header, ability_at), layout)))

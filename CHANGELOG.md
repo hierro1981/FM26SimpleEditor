@@ -1,5 +1,11 @@
 # Changelog
 
+### v16.4.0
+
+- **Finanze:** entrate, uscite, risultato netto, spesa netta di mercato e retribuzioni per mese, in sola lettura.
+- **Allenamento:** per ogni squadra, confronta i preparatori assegnati con fino a tre alternative interne per categoria.
+- **Staff:** mostra incarichi secondari e più preferenze d’incarico nei profili, nella ricerca e nel confronto per i rinnovi.
+
 ### v16.3.3
 
 - Aggiunto il supporto per i salvataggi di **FM27 27.1.1** e aggiornato **fmsave alla 0.17.3**.

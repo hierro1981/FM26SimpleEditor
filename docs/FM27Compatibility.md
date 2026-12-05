@@ -12,7 +12,7 @@ Puoi consultare ruoli e sottoruoli delle tattiche salvate e trovare i giocatori 
 
 ## English
 
-FM Simple Editor **16.4.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.0**.
+FM Simple Editor **16.4.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 

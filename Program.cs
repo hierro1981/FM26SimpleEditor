@@ -675,8 +675,8 @@ public sealed class MainForm : Form
 
     private void UpdateFormatLabel()
     {
-        editionLabel.Text = loadedGame.Length == 0 ? "" : loadedGame + (experimentalFormat ? " · " + L10n.Get("ExperimentalFormat") : "");
-        editionLabel.ForeColor = experimentalFormat ? Color.DarkOrange : Color.DimGray;
+        editionLabel.Text = loadedGame;
+        editionLabel.ForeColor = Color.DimGray;
         tips.SetToolTip(editionLabel, experimentalFormat ? L10n.Format("FM27FormatNote", loadedBuild) +
             (canSaveFormat ? "" : " " + L10n.Get("FormatReadOnly")) : loadedBuild);
     }

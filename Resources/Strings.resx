@@ -2670,9 +2670,6 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="PlanAttributeStarsHint" xml:space="preserve">
     <value>Scala visiva dell’attributo: valore / 4, fino a 5 stelle (20/20 = 5 stelle). Non sono stelle di allenamento né una valutazione del gioco.</value>
   </data>
-  <data name="ExperimentalFormat" xml:space="preserve">
-    <value>sperimentale</value>
-  </data>
   <data name="FormatReadOnly" xml:space="preserve">
     <value>Questa build è in sola lettura.</value>
   </data>
@@ -2680,7 +2677,7 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
     <value>Build FM27 non verificata {0}: salvataggio abilitato con controlli di integrità. Alcune funzioni opzionali potrebbero non essere disponibili.</value>
   </data>
   <data name="FM27StaffNote" xml:space="preserve">
-    <value>Staff FM27 sperimentale: verifica nel gioco gli incarichi e le assegnazioni a club/squadre prima di basarti sui suggerimenti.</value>
+    <value>Verifica incarichi e assegnazioni nel gioco prima di basarti sui suggerimenti.</value>
   </data>
   <data name="StaffJob_chairperson" xml:space="preserve">
     <value>Presidente</value>

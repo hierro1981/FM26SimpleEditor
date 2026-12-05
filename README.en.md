@@ -104,6 +104,7 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - **Finances:** monthly income, expenditure, net result, net transfer spending and wages in a read-only history.
 - **Training:** compare assigned coaches with up to three alternatives from the selected squad in each category.
 - **Staff:** see secondary jobs and more preferred-job ratings in profiles, recruitment and renewal comparisons.
+- The toolbar shows the game edition without an experimental badge.
 
 ### v16.3.3
 

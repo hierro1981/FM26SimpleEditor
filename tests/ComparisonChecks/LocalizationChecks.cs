@@ -149,6 +149,13 @@ internal static class LocalizationChecks
         L10n.SetLanguage("it");
         using var main = new MainForm("python", directory); main.Show(); Application.DoEvents();
         check(!All(main).OfType<ComboBox>().Any(c => c.Name == "LanguageSelector") && All(main).OfType<Button>().Any(b => b.Name == "OptionsButton"), "main toolbar exposes options instead of inline language selector");
+        var setFormat = typeof(MainForm).GetMethod("SetFormat", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var edition = All(main).OfType<Label>().Single(l => l.Name == "SaveEdition");
+        foreach (bool experimental in new[] { false, true })
+        {
+            setFormat.Invoke(main, [new OpenResult { Game = "FM27", Build = "27.1.1+2511875", Experimental = experimental }]);
+            check(edition.Text == "FM27", "toolbar shows FM27 without an experimental suffix");
+        }
         check(TextSearch.Contains("Daniel Hernández", "HERNANDEZ") && TextSearch.Contains("André", "andre") &&
             TextSearch.Contains("e\u0301", "é") && !TextSearch.Contains("Hernández", "Moreno"), "accent-insensitive name search");
         AppSettings.Save(directory, new AppSettings("it", 10, false));

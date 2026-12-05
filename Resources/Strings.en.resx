@@ -2670,9 +2670,6 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="PlanAttributeStarsHint" xml:space="preserve">
     <value>Visual attribute scale: value / 4, up to 5 stars (20/20 = 5 stars). These are not training-category stars or a game rating.</value>
   </data>
-  <data name="ExperimentalFormat" xml:space="preserve">
-    <value>experimental</value>
-  </data>
   <data name="FormatReadOnly" xml:space="preserve">
     <value>This build is read-only.</value>
   </data>
@@ -2680,7 +2677,7 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
     <value>Unverified FM27 build {0}: saving is enabled with integrity checks. Some optional features may be unavailable.</value>
   </data>
   <data name="FM27StaffNote" xml:space="preserve">
-    <value>Experimental FM27 staff: check current jobs and club/squad assignments in-game before relying on suggestions.</value>
+    <value>Check staff jobs and assignments in the game before relying on recommendations.</value>
   </data>
   <data name="StaffJob_chairperson" xml:space="preserve">
     <value>Chairperson</value>

@@ -1191,4 +1191,7 @@
   <data name="Backend_StaffPeople" xml:space="preserve">
     <value>Personen</value>
   </data>
+  <data name="FM27StaffNote" xml:space="preserve">
+    <value>Prüfe Funktionen und Zuweisungen im Spiel, bevor du Empfehlungen folgst.</value>
+  </data>
 </root>

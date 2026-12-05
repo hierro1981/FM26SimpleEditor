@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.3.2
+# FM Simple Editor · v16.3.3
 
 [![Download totali](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ Editor gratuito per **Football Manager 26 e 27** su Windows. Apri un salvataggio
 
 ## Compatibilità FM26 e FM27
 
-FM Simple Editor **16.3.2** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.0**.
+FM Simple Editor **16.3.3** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
 
 **La mia squadra → Finanze** permette di consultare e modificare il saldo corrente del club nella valuta base del salvataggio. I budget per trasferimenti e stipendi non sono modificabili. Le modifiche vengono salvate in un nuovo file, così puoi conservare l’originale.
 
@@ -100,6 +100,10 @@ In **Opzioni → Verifica aggiornamenti all’avvio**, puoi attivare o disattiva
 ## Storico delle release
 
 Le voci seguenti descrivono le funzionalità al momento di ciascun rilascio; per il supporto attuale consulta la sezione di compatibilità iniziale.
+
+### v16.3.3
+
+- Aggiunto il supporto per i salvataggi di **FM27 27.1.1** e aggiornato **fmsave alla 0.17.3**.
 
 ### v16.3.2
 

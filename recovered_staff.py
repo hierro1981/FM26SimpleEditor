@@ -84,9 +84,9 @@ def recover_staff(store, employed_uids, progress=None):
         following = boundaries[position] if position < len(boundaries) else None
         person_id = struct.unpack_from('<I', raw, header)[0]
         closing = native._closing_header(raw, person_id, header, uid, following, layout, ambiguous_headers)
-        if closing is None:
+        if closing is None or closing.offset is None:
             continue
-        start, end = native._person_block_window(raw, header, None, closing[0], layout)
+        start, end = native._person_block_window(raw, header, None, closing.offset, layout)
         person = decoder.decode(raw, start, end)
         if person is None or not person[native._PERSON_NAME]:
             continue
@@ -96,7 +96,7 @@ def recover_staff(store, employed_uids, progress=None):
         if personality is not None and 1 <= personality.adaptability <= 20:
             attributes['adaptability'] = personality.adaptability
         birth = person[native._PERSON_BIRTH_DATE]
-        result.append(dict(uid=uid, id=closing[1], name=person[native._PERSON_NAME],
+        result.append(dict(uid=uid, id=closing.uid, name=person[native._PERSON_NAME],
             birth=birth.isoformat() if birth else None, age=person[native._PERSON_AGE],
             nationId=person[native._PERSON_NATION_ID], clubUid=0, clubName='',
             hasContract=False, isHumanManager=False, noClubRecord=True,

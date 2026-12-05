@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.3.2
+# FM Simple Editor · v16.3.3
 
 [![Total downloads](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ A free **Football Manager 26 and 27** editor for Windows. Open a save, find a pl
 
 ## FM26 and FM27 compatibility
 
-FM Simple Editor **16.3.2** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.0**.
+FM Simple Editor **16.3.3** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 
@@ -98,6 +98,10 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - Creating players, moving them between clubs, editing staff or tactics, and live editing are not available.
 
 ## Changes, newest first
+
+### v16.3.3
+
+- Added support for **FM27 27.1.1** saves and updated **fmsave to 0.17.3**.
 
 ### v16.3.2
 

@@ -38,16 +38,17 @@ class FM27CompatibilityChecks(unittest.TestCase):
         require_writable(value)
         self.assertEqual(compatible_layout(value).slot_tag, bytes.fromhex('440002'))
 
-    def test_271_optional_readers_are_enabled_only_for_checked_build_and_schema(self):
+    def test_27_1_optional_readers_are_enabled_only_for_checked_build_and_schema(self):
         from save_compatibility import writable_fm27, history_fm27
-        value = info('27.1.0+2505117')
-        self.assertTrue(writable_fm27(value))
-        self.assertTrue(history_fm27(value))
-        self.assertFalse(paired_fm27(value))
-        self.assertEqual(compatible_layout(value).slot_tag, bytes.fromhex('440002'))
-        store=N(save=N(info=value),raw=history_bytes(2),path='synthetic.fm',offsets=lambda p:(0,len(history_bytes(2))))
-        self.assertEqual(len(embedded_history(store,N(name='Synthetic'))[0]),2)
-        for changed in (info('27.1.0+2505118'), info('27.2.0+9999999'), info('27.1.0+2505117',4001)):
+        for build in ('27.1.0+2505117', '27.1.1+2511875'):
+            value = info(build)
+            self.assertTrue(writable_fm27(value))
+            self.assertTrue(history_fm27(value))
+            self.assertFalse(paired_fm27(value))
+            self.assertEqual(compatible_layout(value).slot_tag, bytes.fromhex('440002'))
+            store=N(save=N(info=value),raw=history_bytes(2),path='synthetic.fm',offsets=lambda p:(0,len(history_bytes(2))))
+            self.assertEqual(len(embedded_history(store,N(name='Synthetic'))[0]),2)
+        for changed in (info('27.1.0+2505118'), info('27.1.1+2511876'), info('27.1.1+2511875',4001), info('27.2.0+9999999'), info('27.1.0+2505117',4001)):
             self.assertFalse(writable_fm27(changed))
             self.assertFalse(history_fm27(changed))
             with self.assertRaises(ValueError): compatible_layout(changed)

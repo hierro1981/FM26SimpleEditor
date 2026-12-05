@@ -1,5 +1,9 @@
 # Changelog
 
+### v16.3.3
+
+- Aggiunto il supporto per i salvataggi di **FM27 27.1.1** e aggiornato **fmsave alla 0.17.3**.
+
 ### v16.3.2
 
 - Aggiunto il controllo giornaliero degli aggiornamenti all’avvio, con un avviso accanto a Informazioni.

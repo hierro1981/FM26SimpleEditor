@@ -15,14 +15,16 @@ def indexed_blocks(store):
         read_staff_lists, locate_listed_header, _header_reader, _header_values,
         _read_ability_block)
     from fmsave.readers.contracts import build_contract_decoder
-    from fmsave.readers.managed import first_human_selector
+    from fmsave.readers.managed import first_human
     layouts = find_staff_layouts(store.save.info.section_schemas, store.save.info.build)
     raw, records = store.raw, store.records
     clubs = store.save._context.club_index()
     decoder = build_contract_decoder(layouts.contracts, clubs, store.save.info.game_date, str(store.path))
     with store.save._context.section('humans') as humans:
-        human = first_human_selector(humans, layouts.humans, str(store.path))
-    headers = dict(discover_contracts(raw, records, human, decoder, layouts, clubs).header_by_person)
+        human = first_human(humans, layouts.humans, str(store.path))
+    human_count, selector = human or (0, None)
+    headers = dict(discover_contracts(raw, records, selector, decoder, layouts, clubs,
+                                     human_count=human_count).header_by_person)
     listed, _, _ = read_staff_lists(raw, clubs, records, layouts.staff)
     for person_id in sorted({pid for _, pid in listed} - headers.keys()):
         header = locate_listed_header(raw, person_id, records, layouts.staff)

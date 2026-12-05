@@ -1,6 +1,7 @@
 """Build metadata and optional-reader gates; saving is never blocked by build version."""
 FM27_PAIRED_BUILD = '27.0.0+2493426'
-FM27_ADDITIONAL_BUILDS = {'27.0.1+2494687', '27.1.0+2505117'}
+FM27_2711_BUILD = '27.1.1+2511875'
+FM27_ADDITIONAL_BUILDS = {'27.0.1+2494687', '27.1.0+2505117', FM27_2711_BUILD}
 
 
 def edition(info):
@@ -17,9 +18,9 @@ def writable_fm27(info):
 
 
 def history_fm27(info):
-    """History marker 2 verified on the paired save and the 27.1.0 sample."""
+    """History marker 2 verified on the paired save and compatible 27.1 builds."""
     return paired_fm27(info) or (edition(info) == 'FM27'
-        and getattr(info, 'build', '') == '27.1.0+2505117'
+        and getattr(info, 'build', '') in {'27.1.0+2505117', FM27_2711_BUILD}
         and getattr(info, 'section_schemas', {}).get('game_db') == 4000)
 
 

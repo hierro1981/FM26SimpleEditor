@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from fmsave._container import read_section
-from fmsave.readers.managed import find_managed_club_layouts, first_human_selector
+from fmsave.readers.managed import find_managed_club_layouts, first_human
 from fmsave.readers.tactics import find_tactics_layout, read_tactics_header, walk_tactic_blocks
 from operation_progress import report
 from save_compatibility import writable_fm27
@@ -109,7 +109,8 @@ def read_my_tactics(store, club_uid, progress=None):
         selector, _ = read_tactics_header(section, layout, save.info.file_name)
         humans = read_section(save._container_index, 'humans')
         human_layout = find_managed_club_layouts(save.info.section_schemas, save.info.build).humans
-        if selector != first_human_selector(humans, human_layout, save.info.file_name):
+        human = first_human(humans, human_layout, save.info.file_name)
+        if human is None or human[1] is None or selector != human[1]:
             raise ValueError('Tactics do not belong to the identified human manager')
         report(progress, 25, 'Reading tactic position slots')
         blocks, counts = walk_tactic_blocks(section, [t.team_id for t in club.teams], layout, save.info.file_name)

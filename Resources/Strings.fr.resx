@@ -1210,4 +1210,18 @@
   <data name="DiscardPendingChanges" xml:space="preserve"><value>Annuler toutes les modifications en attente ?</value></data>
   <data name="ResetPendingBalance" xml:space="preserve"><value>Rétablir le solde</value></data>
   <data name="PendingBalanceHint" xml:space="preserve"><value>Le solde sera enregistré avec les autres modifications via Enregistrer les modifications.</value></data>
+  <data name="AvailabilityInjuries" xml:space="preserve"><value>Blessures</value></data>
+  <data name="AvailabilityBans" xml:space="preserve"><value>Suspensions enregistrées</value></data>
+  <data name="AvailabilityNone" xml:space="preserve"><value>Aucune entrée détectée</value></data>
+  <data name="AvailabilityUnknown" xml:space="preserve"><value>État non vérifiable</value></data>
+  <data name="AvailabilityIncomplete" xml:space="preserve"><value>Les données peuvent être incomplètes.</value></data>
+  <data name="AvailabilityUnnamedInjury" xml:space="preserve"><value>Blessure non nommée</value></data>
+  <data name="AvailabilityReturn" xml:space="preserve"><value>{0} · retour prévu le {1}</value></data>
+  <data name="AvailabilityCompetition" xml:space="preserve"><value>Compétition {0}</value></data>
+  <data name="AvailabilityNation" xml:space="preserve"><value>Portée nationale (ID {0})</value></data>
+  <data name="AvailabilityEurope" xml:space="preserve"><value>Compétitions européennes</value></data>
+  <data name="AvailabilityUnknownScope" xml:space="preserve"><value>Portée non identifiée</value></data>
+  <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · prononcée le {1}</value></data>
+  <data name="AvailabilityBanNote" xml:space="preserve"><value>La sauvegarde peut conserver des entrées masquées dans le jeu. Vérifiez la disponibilité pour le prochain match dans FM.</value></data>
+  <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Lecture des blessures et des suspensions</value></data>
 </root>

@@ -2830,4 +2830,18 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="DiscardPendingChanges" xml:space="preserve"><value>Scartare tutte le modifiche in sospeso?</value></data>
   <data name="ResetPendingBalance" xml:space="preserve"><value>Ripristina saldo</value></data>
   <data name="PendingBalanceHint" xml:space="preserve"><value>Il saldo modificato verrà scritto insieme alle altre modifiche con Salva modifiche.</value></data>
+  <data name="AvailabilityInjuries" xml:space="preserve"><value>Infortuni</value></data>
+  <data name="AvailabilityBans" xml:space="preserve"><value>Squalifiche registrate</value></data>
+  <data name="AvailabilityNone" xml:space="preserve"><value>Nessuna voce rilevata</value></data>
+  <data name="AvailabilityUnknown" xml:space="preserve"><value>Dato non verificabile</value></data>
+  <data name="AvailabilityIncomplete" xml:space="preserve"><value>I dati potrebbero essere incompleti.</value></data>
+  <data name="AvailabilityUnnamedInjury" xml:space="preserve"><value>Infortunio senza nome</value></data>
+  <data name="AvailabilityReturn" xml:space="preserve"><value>{0} · rientro previsto {1}</value></data>
+  <data name="AvailabilityCompetition" xml:space="preserve"><value>Competizione {0}</value></data>
+  <data name="AvailabilityNation" xml:space="preserve"><value>Ambito nazionale (ID {0})</value></data>
+  <data name="AvailabilityEurope" xml:space="preserve"><value>Competizioni europee</value></data>
+  <data name="AvailabilityUnknownScope" xml:space="preserve"><value>Ambito non identificato</value></data>
+  <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · dal {1}</value></data>
+  <data name="AvailabilityBanNote" xml:space="preserve"><value>Il salvataggio può conservare voci non più mostrate nel gioco. Verifica la disponibilità per la prossima partita in FM.</value></data>
+  <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Lettura di infortuni e squalifiche</value></data>
 </root>

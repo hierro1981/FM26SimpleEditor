@@ -61,7 +61,18 @@ public sealed class PlayerDetail
     public string BirthWarning { get; set; } = "";
     public LeagueReference League { get; set; } = new();
     public int RawPa { get; set; }
+    public PlayerAvailability? Availability { get; set; }
 }
+
+public sealed class PlayerAvailability
+{
+    public List<PlayerInjury> Injuries { get; set; } = [];
+    public bool InjuriesUncertain { get; set; }
+    public List<PlayerBan>? Suspensions { get; set; }
+}
+
+public sealed record PlayerInjury(string? Name, uint? TypeId, DateTime Date);
+public sealed record PlayerBan(string Scope, uint? CompetitionId, string? CompetitionName, uint? NationId, DateTime Date);
 
 public sealed class LeagueReference
 {

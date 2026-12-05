@@ -1,5 +1,9 @@
 # Changelog
 
+### v16.6.0 (in sviluppo)
+
+- **Disponibilità giocatori:** la scheda mostra infortuni con rientro previsto e squalifiche registrate, in sola lettura.
+
 ### v16.5.0
 
 - **Salvataggio cumulativo:** modifica più giocatori e il saldo del club, poi scrivi tutto in una sola copia con **Salva modifiche**.

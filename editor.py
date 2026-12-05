@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+import warnings
 
 import fmsave
 from fmsave._container import read_index, read_section
@@ -277,6 +278,41 @@ def history(store, request):
                 message="Valori reali dei salvataggi selezionati alle rispettive date della partita.")
 
 
+def current_injuries(save):
+    clock = save.info.game_date
+    by_uid = {}
+    if clock is None:
+        return None, by_uid
+    try:
+        with warnings.catch_warnings(record=True) as notices:
+            warnings.simplefilter("always", fmsave.ReaderCheckWarning)
+            for row in save.injuries():
+                if row.kind != "typed" or row.player_uid is None:
+                    continue
+                entries = by_uid.setdefault(row.player_uid, [])
+                if row.date is None or row.date >= clock:
+                    entries.append(dict(name=row.type_name, typeId=row.type_id,
+                                        date=row.date.isoformat() if row.date else None))
+        complete = not any(issubclass(n.category, fmsave.ReaderCheckWarning) for n in notices)
+        return complete, by_uid
+    except (fmsave.FmsaveError, OSError, ValueError):
+        return None, {}
+
+
+def player_availability(player, clock, injuries):
+    complete, by_uid = injuries
+    rows = by_uid.get(player.uid, [])
+    recent = [row for row in rows if row["date"] is not None]
+    bans = player.suspensions
+    return dict(injuries=recent,
+                injuriesUncertain=complete is not True or len(recent) != len(rows),
+                suspensions=None if bans is None or clock is None else [
+                    dict(scope=ban.scope, competitionId=ban.competition_id,
+                         competitionName=ban.competition_name, nationId=ban.nation_id, date=ban.issued_date.isoformat())
+                    for ban in bans if ban.issued_date <= clock])
+
+
+
 class PlayerStore:
     def __init__(self, source, progress=None, build_catalog=True):
         report(progress, 0, "Lettura intestazione e indice del salvataggio")
@@ -308,6 +344,7 @@ class PlayerStore:
                 self.attribute_offsets[key] = self.layout.attributes_offset + index
             for key in duplicates:
                 del self.attribute_offsets[key]
+            self.availability_injuries = None
             self.birth_cache = {}
             self.league_cache = {}
             self.league_tables_cache = None
@@ -402,7 +439,7 @@ class PlayerStore:
         report(progress, 100, "Riferimento del campionato completato")
         return result
 
-    def inspect(self, uid, progress=None):
+    def inspect(self, uid, progress=None, include_availability=False):
         report(progress, 0, "Identificazione del giocatore")
         player = self.player(uid)
         start, _ = self.offsets(player)
@@ -421,9 +458,15 @@ class PlayerStore:
         birth_at, warning = self.birth_offset(player)
         report(progress, 60, "Lettura di abilità attuale e potenziale")
         raw_pa = struct.unpack_from("<h", self.raw, start+layout.potential_ability_offset)[0]
-        league = self.league_reference(player, scaled(progress, 65, 95))
-        return dict(player=player_row(player, self.save.info.game_date), attributes=attributes, positions=positions,
-                    birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
+        league = self.league_reference(player, scaled(progress, 65, 88 if include_availability else 95))
+        result = dict(player=player_row(player, self.save.info.game_date), attributes=attributes, positions=positions,
+                      birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
+        if include_availability:
+            report(progress, 91, "Lettura di infortuni e squalifiche")
+            if self.availability_injuries is None:
+                self.availability_injuries = current_injuries(self.save)
+            result["availability"] = player_availability(player, self.save.info.game_date, self.availability_injuries)
+        return result
 
     def balance_patch(self, request, data):
         from fmsave.readers.finances import find_finance_layouts, locate_finance_chain, _inspect_sponsor_chain, read_current_balance
@@ -581,7 +624,7 @@ def serve():
                 elif store is None:
                     raise ValueError("Apri prima un salvataggio")
                 elif command == "inspect":
-                    result = store.inspect(request.get("uid"), scaled(progress, 0, 95))
+                    result = store.inspect(request.get("uid"), scaled(progress, 0, 95), request.get("includeAvailability") is True)
                 elif command == "search":
                     result = search_rows(store.rows, request, store.save.info.game_date, store.search_attributes, store.attribute_offsets)
                 elif command == "staff_recruitment":

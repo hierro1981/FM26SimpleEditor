@@ -1210,4 +1210,18 @@
   <data name="DiscardPendingChanges" xml:space="preserve"><value>Alle ausstehenden Änderungen verwerfen?</value></data>
   <data name="ResetPendingBalance" xml:space="preserve"><value>Kontostand zurücksetzen</value></data>
   <data name="PendingBalanceHint" xml:space="preserve"><value>Der Kontostand wird zusammen mit den anderen Änderungen über Änderungen speichern gespeichert.</value></data>
+  <data name="AvailabilityInjuries" xml:space="preserve"><value>Verletzungen</value></data>
+  <data name="AvailabilityBans" xml:space="preserve"><value>Erfasste Sperren</value></data>
+  <data name="AvailabilityNone" xml:space="preserve"><value>Keine Einträge erkannt</value></data>
+  <data name="AvailabilityUnknown" xml:space="preserve"><value>Status nicht überprüfbar</value></data>
+  <data name="AvailabilityIncomplete" xml:space="preserve"><value>Die Daten können unvollständig sein.</value></data>
+  <data name="AvailabilityUnnamedInjury" xml:space="preserve"><value>Verletzung ohne Bezeichnung</value></data>
+  <data name="AvailabilityReturn" xml:space="preserve"><value>{0} · voraussichtliche Rückkehr am {1}</value></data>
+  <data name="AvailabilityCompetition" xml:space="preserve"><value>Wettbewerb {0}</value></data>
+  <data name="AvailabilityNation" xml:space="preserve"><value>Nationaler Geltungsbereich (ID {0})</value></data>
+  <data name="AvailabilityEurope" xml:space="preserve"><value>Europäische Wettbewerbe</value></data>
+  <data name="AvailabilityUnknownScope" xml:space="preserve"><value>Unbekannter Geltungsbereich</value></data>
+  <data name="AvailabilityIssued" xml:space="preserve"><value>{0} · verhängt am {1}</value></data>
+  <data name="AvailabilityBanNote" xml:space="preserve"><value>Der Spielstand kann Einträge enthalten, die das Spiel nicht mehr anzeigt. Prüfe die Verfügbarkeit für das nächste Spiel in FM.</value></data>
+  <data name="Backend_PlayerAvailability" xml:space="preserve"><value>Verletzungen und Sperren werden gelesen</value></data>
 </root>

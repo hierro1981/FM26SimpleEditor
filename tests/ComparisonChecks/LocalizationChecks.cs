@@ -181,6 +181,11 @@ internal static class LocalizationChecks
         {
             Player = new PlayerRow { Uid = 99, Name = "Portiere", Team = "Contratto", Ca = 100, Pa = 150, Birth = "2000-01-01" },
             RawPa = 150, BirthEditable = true,
+            Availability = new PlayerAvailability
+            {
+                Injuries = [new PlayerInjury("Test injury", 12, new DateTime(2028, 8, 2))],
+                Suspensions = [new PlayerBan("competition", 32, null, null, new DateTime(2028, 7, 29))]
+            },
             Attributes = [new EditableField { Index = 0, Key = "technique", Value = 75 }],
             Positions = [new EditableField { Index = 0, Key = "MC", Value = 20 }]
         };
@@ -189,6 +194,9 @@ internal static class LocalizationChecks
         player.Attributes[0].Value = 80;
         SetOptions("en", 17); Application.DoEvents();
         check(SquadSelection.ResultLimit == 17 && AppSettings.Load(directory).RecommendationCount == 17, "options apply one shared recommendation limit and persist it");
+        check(All(main).OfType<Label>().Single(l => l.Name == "PlayerInjuries").Text.Contains("expected return") &&
+            All(main).OfType<Label>().Single(l => l.Name == "PlayerSuspensions").Text.Contains("Competition 32"),
+            "player availability shows the dated injury and the ban scope in the current language");
         check(L10n.Language == "en" && AppSettings.Load(directory).Language == "en" && All(main).OfType<Button>().Any(b => b.Text == "Open save") && All(main).OfType<TabPage>().Any(t => t.Text == "1  Player search"), "language select updates interface and persists preference immediately");
         check(All(main).OfType<TabPage>().Any(t => t.Text == "Comparison (1)"), "comparison pool count tab caption changes language");
         check(player.Attributes[0].Value == 80 && player.Attributes[0].Label == "Technique" && All(main).OfType<Label>().Any(l => l.Text == "Portiere") && All(main).OfType<Label>().Any(l => l.Text == "Contratto") && All(main).OfType<Label>().Any(l => l.Text.StartsWith("Public ID:")), "language switch preserves unsaved values and player/team names while translating identity labels");

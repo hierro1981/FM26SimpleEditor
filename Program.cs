@@ -93,6 +93,8 @@ public sealed class MainForm : Form
     private readonly CopyValueButton copyPlayerName = new() { Name = "CopyPlayerName", AccessibleName = L10n.Get("CopyPlayerName"), Enabled = false };
     private readonly CopyValueButton copyPublicId = new() { Name = "CopyPublicId", AccessibleName = L10n.Get("CopyPublicId"), Enabled = false };
     private readonly CopyValueButton copyInternalId = new() { Name = "CopyInternalId", AccessibleName = L10n.Get("CopyInternalId"), Enabled = false };
+    private readonly Label injuryInfo = new() { Name = "PlayerInjuries", AutoSize = true, Visible = false };
+    private readonly Label suspensionInfo = new() { Name = "PlayerSuspensions", AutoSize = true, Visible = false };
     private readonly Label birthInfo = new() { AutoSize = true, ForeColor = Color.DimGray, MaximumSize = new Size(1150, 0) };
     private readonly Label changes = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly Button save = new() { Text = L10n.Get("Text_55b0f70b6858"), AutoSize = true, Enabled = false };
@@ -430,9 +432,13 @@ public sealed class MainForm : Form
 
     private void BuildEditor()
     {
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1, Padding = new Padding(12) };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 6, ColumnCount = 1, Padding = new Padding(12) };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var availability = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        availability.Controls.AddRange([injuryInfo, suspensionInfo]);
+        root.SizeChanged += (_, _) => injuryInfo.MaximumSize = suspensionInfo.MaximumSize = new Size(Math.Max(180, root.ClientSize.Width - 36), 0);
         var header = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(0, 0, 0, 8) };
         identity.Text = L10n.Get("Text_3f8498e92e4b"); affiliation.Text = L10n.Get("Text_9a36d649406a");
         var nameRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Dock = DockStyle.Fill, Margin = Padding.Empty };
@@ -469,7 +475,7 @@ public sealed class MainForm : Form
         split.Panel1.Controls.Add(attrGroup); split.Panel2.Controls.Add(posGroup);
         var footer = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Padding = new Padding(0, 10, 0, 0) };
         footer.Controls.AddRange([reset, view, compareButton, historyButton]);
-        root.Controls.Add(header, 0, 0); root.Controls.Add(properties, 0, 1); root.Controls.Add(birthInfo, 0, 2); root.Controls.Add(split, 0, 3); root.Controls.Add(footer, 0, 4);
+        root.Controls.Add(header, 0, 0); root.Controls.Add(properties, 0, 1); root.Controls.Add(birthInfo, 0, 2); root.Controls.Add(availability, 0, 3); root.Controls.Add(split, 0, 4); root.Controls.Add(footer, 0, 5);
         editing.Controls.Add(root); modificationTab.Controls.Add(editing);
     }
 
@@ -812,7 +818,7 @@ public sealed class MainForm : Form
         SetBusy(true, L10n.Format("Text_0af5b1bce786", row.Name), determinate: true);
         try
         {
-            var selected = await backend.Send<PlayerDetail>(new { command = "inspect", uid = row.Uid }, ReportProgress);
+            var selected = await backend.Send<PlayerDetail>(new { command = "inspect", uid = row.Uid, includeAvailability = true }, ReportProgress);
             ReportProgress(new BackendProgress { Percent = 98, Phase = L10n.Get("PlayerRendering") });
             SetDetail(selected); RestorePlayerEdit(); ShowPlayerTab(modificationTab);
             progress.Value = 100; progressText.Text = "100%";
@@ -848,8 +854,41 @@ public sealed class MainForm : Form
         editing.Enabled = canSaveFormat; view.Enabled = true; emptyPreview.Visible = false; previewStale = true;
     }
 
+    private void UpdateAvailability()
+    {
+        var availability = detail?.Availability;
+        injuryInfo.Visible = suspensionInfo.Visible = availability is not null;
+        if (availability is null) return;
+        string Date(DateTime value) => value.ToString("d", L10n.Culture);
+        void Set(Label label, string title, string[] entries, bool uncertain, string? note = null)
+        {
+            string summary = entries.Length == 0 ? L10n.Get(uncertain ? "AvailabilityUnknown" : "AvailabilityNone") :
+                entries[0] + (entries.Length > 1 ? " (+" + (entries.Length - 1) + ")" : "");
+            label.Text = L10n.Get(title) + ": " + summary;
+            label.ForeColor = entries.Length > 0 ? Color.FromArgb(153, 72, 10) : Color.DimGray;
+            tips.SetToolTip(label, string.Join("\n", entries.Concat(
+                new[] { uncertain && entries.Length > 0 ? L10n.Get("AvailabilityIncomplete") : "", note ?? "" }
+                .Where(text => text.Length > 0))));
+        }
+        Set(injuryInfo, "AvailabilityInjuries", availability.Injuries.OrderByDescending(row => row.Date).Select(row =>
+            L10n.Format("AvailabilityReturn", row.Name ?? L10n.Get("AvailabilityUnnamedInjury"), Date(row.Date))).ToArray(),
+            availability.InjuriesUncertain);
+        Set(suspensionInfo, "AvailabilityBans", availability.Suspensions?.OrderByDescending(row => row.Date).Select(row =>
+        {
+            string scope = row.Scope switch
+            {
+                "competition" => row.CompetitionName ?? L10n.Format("AvailabilityCompetition", row.CompetitionId?.ToString() ?? "—"),
+                "nation" => L10n.Format("AvailabilityNation", row.NationId?.ToString() ?? "—"),
+                "europe" => L10n.Get("AvailabilityEurope"),
+                _ => L10n.Get("AvailabilityUnknownScope")
+            };
+            return L10n.Format("AvailabilityIssued", scope, Date(row.Date));
+        }).ToArray() ?? [], availability.Suspensions is null, L10n.Get("AvailabilityBanNote"));
+    }
+
     private void UpdatePlayerIdentity()
     {
+        UpdateAvailability();
         copyPlayerName.Enabled = !string.IsNullOrEmpty(detail?.Player.Name);
         copyPublicId.Enabled = detail?.Player.Id.HasValue == true;
         copyInternalId.Enabled = detail is not null;
@@ -1001,7 +1040,11 @@ public sealed class MainForm : Form
                 int at = catalog.FindIndex(player => player.Uid == saved.Player.Uid);
                 if (at >= 0) catalog[at] = saved.Player;
                 catalogByUid[saved.Player.Uid] = saved.Player;
-                if (detail?.Player.Uid == saved.Player.Uid) SetDetail(saved);
+                if (detail?.Player.Uid == saved.Player.Uid)
+                {
+                    saved.Availability = detail.Availability;
+                    SetDetail(saved);
+                }
             }
             comparison.ClearCache(); mySquadLoaded = false; mySquad.ClearForSave(true);
             progress.Value = 100; progressText.Text = "100%";

@@ -11,6 +11,8 @@ import warnings
 import fmsave
 from fmsave._container import read_index, read_section
 from fmsave._layouts import PersonBlockLayout, find_layout
+from fmsave._scan import decode_date
+from fmsave.readers.injuries import find_injury_manager_layout, walk_injury_manager
 from fmsave.readers.persons import build_person_block_decoder, iter_marker_run_starts
 from fmsave.readers.player_scan import window_end
 from archive_rewrite import rewrite
@@ -293,6 +295,34 @@ def history(store, request):
                 message="Valori reali dei salvataggi selezionati alle rispettive date della partita.")
 
 
+def read_injury_windows(section, layout, records, clock, file_name):
+    # FM27 schema 8: the first array lists dated injury windows. Unlike the
+    # typed array it supplies no injury type. Ignore the second window array
+    # until its relationship with active episodes has been established.
+    if layout.array_strides[0] != 14 or 0 in (layout.typed_array_index, layout.log_array_index):
+        raise ValueError("Unexpected injury window layout")
+    walk = walk_injury_manager(section, layout, file_name)
+    start = layout.arrays_offset + 4
+    by_uid = {}
+    seen = set()
+    for at in range(start, start + 14 * walk.window_a_rows, 14):
+        first, last = decode_date(section, at + 1), decode_date(section, at + 5)
+        if section[at] != layout.lead_byte or section[at + 13] != 0 or first is None or last is None or first > last:
+            raise ValueError("Malformed injury window")
+        if first < clock:
+            continue
+        selector, = struct.unpack_from("<I", section, at + 9)
+        pos = records.position_by_pindex.get(selector - 1)
+        if pos is None:
+            continue
+        uid = records.uids[pos]
+        key = uid, first, last
+        if key not in seen:
+            seen.add(key)
+            by_uid.setdefault(uid, []).append(dict(date=last.isoformat(), windowStart=first.isoformat()))
+    return by_uid
+
+
 def current_injuries(save):
     clock = save.info.game_date
     by_uid = {}
@@ -309,6 +339,17 @@ def current_injuries(save):
                     entries.append(dict(name=row.type_name, typeId=row.type_id,
                                         date=row.date.isoformat() if row.date else None))
         complete = not any(issubclass(n.category, fmsave.ReaderCheckWarning) for n in notices)
+        if getattr(save.info, "game", None) == "FM27" and save.info.section_schemas.get("injury_manager") == 8:
+            try:
+                layout = find_injury_manager_layout(8, save.info.build)
+                with save._context.section("injury_manager") as section:
+                    windows = read_injury_windows(section, layout, save._context.player_records(), clock, save.info.file_name)
+                for uid, entries in windows.items():
+                    # A dated typed entry already identifies the episode more precisely.
+                    if not any(row["date"] is not None for row in by_uid.get(uid, ())):
+                        by_uid.setdefault(uid, []).extend(entries)
+            except (fmsave.FmsaveError, OSError, ValueError):
+                complete = False
         return complete, by_uid
     except (fmsave.FmsaveError, OSError, ValueError):
         return None, {}

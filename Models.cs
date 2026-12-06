@@ -76,7 +76,9 @@ public sealed class PlayerAvailability
     private static string Date(DateTime value) => value.ToString("d", L10n.Culture);
 
     public string[] InjuryEntries() => Injuries.OrderByDescending(row => row.Date).Select(row =>
-        L10n.Format("AvailabilityReturn", row.Name ?? L10n.Get("AvailabilityUnnamedInjury"), Date(row.Date))).ToArray();
+        row.WindowStart is DateTime first
+            ? L10n.Format("AvailabilityWindow", Date(first), Date(row.Date))
+            : L10n.Format("AvailabilityReturn", row.Name ?? L10n.Get("AvailabilityUnnamedInjury"), Date(row.Date))).ToArray();
 
     public string[] SuspensionEntries() => Suspensions?.OrderByDescending(row => row.Date).Select(row =>
     {
@@ -92,7 +94,7 @@ public sealed class PlayerAvailability
 
 }
 
-public sealed record PlayerInjury(string? Name, uint? TypeId, DateTime Date);
+public sealed record PlayerInjury(string? Name, uint? TypeId, DateTime Date, DateTime? WindowStart = null);
 public sealed record PlayerBan(string Scope, uint? CompetitionId, string? CompetitionName, uint? NationId, DateTime Date);
 
 public sealed class LeagueReference

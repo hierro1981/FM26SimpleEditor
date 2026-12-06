@@ -2,6 +2,8 @@
 
 ### v16.6.0 (in sviluppo)
 
+- **Disponibilità FM27:** rileva anche gli infortuni per cui il salvataggio contiene una finestra di date, senza tipo di infortunio.
+
 - **Ricerca giocatori:** filtro maschile, femminile o non determinato, basato sul settore registrato del club.
 
 - **Disponibilità giocatori:** la scheda giocatore e la rosa della propria squadra mostrano infortuni con rientro previsto e squalifiche registrate, in sola lettura.

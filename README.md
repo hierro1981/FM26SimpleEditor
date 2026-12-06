@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.6.0
+# FM Simple Editor · v16.7.0
 
 [![Download totali](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ Editor gratuito per **Football Manager 26 e 27** su Windows. Apri un salvataggio
 
 ## Compatibilità FM26 e FM27
 
-FM Simple Editor **16.6.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
+FM Simple Editor **16.7.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
 
 **La mia squadra → Finanze** permette di consultare e modificare il saldo corrente del club nella valuta base del salvataggio. I budget per trasferimenti e stipendi non sono modificabili. Le modifiche vengono salvate in un nuovo file, così puoi conservare l’originale.
 
@@ -72,9 +72,13 @@ Puoi anche aggiungere giocatori all’elenco di confronto; ogni giocatore aperto
 
 I suggerimenti richiedono dati completi e una familiarità sufficiente nelle posizioni richieste. Quando scegli entrambe le fasi, un giocatore deve poter ricoprire entrambe. Un ruolo non riconosciuto non produce una raccomandazione generica al suo posto.
 
+In **La mia squadra → Allenamento**, **Proponi allocazione migliore** sceglie un responsabile per categoria a partire dallo staff della squadra selezionata. Puoi regolare il numero massimo di categorie per preparatore e confrontare stelle attuali, proposte e differenze per categoria e nel totale.
+
 ### Trovare nuovo staff
 
-In **La mia squadra → Trova staff**, scegli un incarico oppure una delle nove categorie di allenamento. La classifica mostra stelle di idoneità stimate, stelle assolute dalla CA, miglior categoria di allenamento e attributi principali. Seleziona un candidato per leggere i motivi dell’interesse previsto e tutte le stelle di allenamento, affiancati.
+In **La mia squadra → Trova staff**, scegli un incarico oppure una delle nove categorie di allenamento. La classifica mostra stelle di idoneità stimate, stelle assolute dalla CA, stelle di allenamento e attributi principali. Seleziona un candidato per leggere i motivi dell’interesse previsto e tutte le stelle di allenamento, affiancati.
+
+Le categorie di allenamento mostrano di default lo staff con l’incarico richiesto e le stelle della categoria scelta. **Includi altri incarichi compatibili** estende la ricerca a incarichi secondari o predisposizioni di almeno 15/20.
 
 I candidati al limite e quelli con informazioni insufficienti restano inclusi; puoi mostrare anche i meno plausibili. Cerca per nome, club, incarico o ID, scegli quanti risultati vedere e, facoltativamente, simula uno stipendio settimanale. **Copia valutazione per feedback** prepara un riepilogo da accompagnare alla risposta ottenuta nel gioco.
 
@@ -104,6 +108,12 @@ In **Opzioni → Verifica aggiornamenti all’avvio**, puoi attivare o disattiva
 ## Storico delle release
 
 Le voci seguenti descrivono le funzionalità al momento di ciascun rilascio; per il supporto attuale consulta la sezione di compatibilità iniziale.
+
+### v16.7.0
+
+- **Allenamento:** proposta di allocazione con limite configurabile per preparatore, stelle per categoria e confronto del totale.
+- **Trova staff:** candidati filtrati per incarico compatibile e stelle della categoria selezionata.
+- **Caricamento:** i dati condivisi delle schede giocatore vengono precaricati; lo staff del club viene riutilizzato tra le sezioni.
 
 ### v16.6.0
 

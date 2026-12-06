@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.6.0
+# FM Simple Editor · v16.7.0
 
 [![Total downloads](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ A free **Football Manager 26 and 27** editor for Windows. Open a save, find a pl
 
 ## FM26 and FM27 compatibility
 
-FM Simple Editor **16.6.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
+FM Simple Editor **16.7.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 
@@ -72,9 +72,13 @@ Players can also be added to the comparison list; every opened player is added a
 
 Recommendations require complete data and sufficient familiarity in every requested position. Selecting both phases requires players to cover both. An unrecognised role does not produce a generic recommendation in its place.
 
+In **My squad → Training**, **Suggest best allocation** chooses one lead coach per category from the selected squad’s staff. Adjust the maximum number of categories per coach and compare the current and proposed stars by category and in total.
+
 ### Find new staff
 
-In **My squad → Find staff**, choose a job or one of nine training categories. Rankings show estimated suitability stars, absolute CA stars, best training category and key attributes. Select a candidate to see the reasons behind estimated interest alongside all training stars.
+In **My squad → Find staff**, choose a job or one of nine training categories. Rankings show estimated suitability stars, absolute CA stars, coaching stars and key attributes. Select a candidate to see the reasons behind estimated interest alongside all training stars.
+
+Training categories default to candidates with the matching job and display the selected category’s stars. **Include other compatible jobs** extends the search to matching secondary jobs or job affinity of at least 15/20.
 
 Borderline and insufficient-information candidates remain included; you can also show unlikely targets. Search by name, club, job or ID, choose the number of results and optionally simulate a weekly wage. **Copy assessment for feedback** prepares a summary to accompany the response received in game.
 
@@ -102,6 +106,12 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - Creating players, moving them between clubs, editing staff or tactics, and live editing are not available.
 
 ## Changes, newest first
+
+### v16.7.0
+
+- **Training:** suggested coach allocation with an adjustable category limit, category stars and total comparison.
+- **Find staff:** eligible coaching jobs and stars for the selected category.
+- **Loading:** shared player profile data is preloaded, and club staff data is reused across views.
 
 ### v16.6.0
 

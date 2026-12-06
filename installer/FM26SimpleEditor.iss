@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "16.6.0"
+  #define AppVersion "16.7.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"

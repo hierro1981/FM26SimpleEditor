@@ -1,6 +1,6 @@
 # Changelog
 
-### In sviluppo
+### v16.7.0
 
 - **Trova staff:** le categorie di allenamento filtrano per incarico compatibile e mostrano le stelle della categoria selezionata.
 

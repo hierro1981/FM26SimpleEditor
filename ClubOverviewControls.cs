@@ -127,6 +127,7 @@ internal sealed class ClubTrainingPanel : UserControl
     private readonly ComboBox teams = new() { Name = "TrainingTeam", DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
     private readonly Label teamLabel = new() { AutoSize = true, Margin = new(3, 7, 3, 0) };
     private readonly Label note = new() { AutoSize = true, Dock = DockStyle.Fill, Margin = new(3, 3, 3, 8) };
+    private readonly Button optimize = new() { Name = "TrainingOptimize", AutoSize = true, Enabled = false };
     private ClubOverviewResult? data;
     private ManagedSquad? club;
     private bool binding;
@@ -140,7 +141,8 @@ internal sealed class ClubTrainingPanel : UserControl
         ClubOverviewGrid.Column(grid, "TrainingAssigned", 180, fill: true);
         ClubOverviewGrid.Column(grid, "TrainingAlternatives", 205, fill: true);
         var header = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-        header.Controls.AddRange([teamLabel, teams]);
+        header.Controls.AddRange([teamLabel, teams, optimize]);
+        optimize.Click += (_, _) => OpenAllocation();
         var above = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1, RowCount = 2 };
         above.Controls.Add(header, 0, 0);
         above.Controls.Add(note, 0, 1);
@@ -159,6 +161,7 @@ internal sealed class ClubTrainingPanel : UserControl
     public void RefreshData()
     {
         ClubOverviewGrid.Language(grid);
+        optimize.Text = L10n.Get("TrainingOptimize");
         teamLabel.Text = L10n.Get("TrainingTeam");
         uint? previous = (teams.SelectedItem as TeamChoice)?.Id;
         binding = true;
@@ -180,9 +183,21 @@ internal sealed class ClubTrainingPanel : UserControl
         Render();
     }
 
+    private void OpenAllocation()
+    {
+        if (teams.SelectedItem is not TeamChoice team || data?.Status != "ready") return;
+        var assignments = data.Teams.SingleOrDefault(t => t.TeamId == team.Id)?.Assignments;
+        using var form = new TrainingAllocationForm(team.Id, StaffFor(team.Id).Values, assignments);
+        form.ShowDialog(this);
+    }
+
+    private Dictionary<uint, StaffRow> StaffFor(uint teamId) => data!.Staff.GroupBy(p => p.Uid)
+        .ToDictionary(g => g.Key, g => g.FirstOrDefault(p => p.TeamId == teamId) ?? g.First());
+
     private void Render()
     {
         grid.Rows.Clear();
+        optimize.Enabled = false;
         if (teams.SelectedItem is not TeamChoice team || data?.Status != "ready")
         {
             note.Text = L10n.Get("TrainingUnavailable");
@@ -190,7 +205,8 @@ internal sealed class ClubTrainingPanel : UserControl
         }
         var assignments = data.Teams.SingleOrDefault(t => t.TeamId == team.Id)?.Assignments;
         note.Text = L10n.Get(assignments is null ? "TrainingAssignmentsUnconfirmed" : "TrainingEstimateNote");
-        var staff = data.Staff.GroupBy(p => p.Uid).ToDictionary(g => g.Key, g => g.FirstOrDefault(p => p.TeamId == team.Id) ?? g.First());
+        var staff = StaffFor(team.Id);
+        optimize.Enabled = staff.Values.Any(p => p.HasTeamAssignment && p.TeamId == team.Id && !p.IsHumanManager && !p.NoClubRecord);
         var ratings = staff.Values.ToDictionary(p => p.Uid, CoachingStars.Calculate);
         foreach (var category in CoachingStars.Categories)
         {

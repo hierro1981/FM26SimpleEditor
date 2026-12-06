@@ -2854,4 +2854,17 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="AvailabilityRosterBan" xml:space="preserve"><value>Squalifica registrata</value></data>
   <data name="AvailabilityRosterUnknown" xml:space="preserve"><value>Non verificabile</value></data>
   <data name="AvailabilityWindow" xml:space="preserve"><value>Infortunio · finestra registrata: {0}–{1}</value></data>
+  <data name="TrainingOptimize" xml:space="preserve"><value>Proponi allocazione migliore…</value></data>
+  <data name="TrainingAllocationTitle" xml:space="preserve"><value>Allocazione dei preparatori</value></data>
+  <data name="TrainingAllocationCurrent" xml:space="preserve"><value>Migliore assegnato</value></data>
+  <data name="TrainingAllocationCurrentStars" xml:space="preserve"><value>Stelle attuali</value></data>
+  <data name="TrainingAllocationSuggested" xml:space="preserve"><value>Preparatore proposto</value></data>
+  <data name="TrainingAllocationProposedStars" xml:space="preserve"><value>Stelle proposte</value></data>
+  <data name="TrainingAllocationDelta" xml:space="preserve"><value>Differenza</value></data>
+  <data name="TrainingAllocationLimit" xml:space="preserve"><value>Max categorie per preparatore</value></data>
+  <data name="TrainingAllocationMethod" xml:space="preserve"><value>Un responsabile per categoria. La proposta copre più categorie possibile, poi massimizza le stelle stimate. Il limite è configurabile; carico di lavoro e assistenti non sono calcolati.</value></data>
+  <data name="TrainingAllocationTotals" xml:space="preserve"><value>Proposta: {0}/{1} categorie coperte · {2:0.#} ★ totali</value></data>
+  <data name="TrainingAllocationCompared" xml:space="preserve"><value>Totale confrontabile ({0}/{1} categorie): {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
+  <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Assegnazioni attuali non confrontabili.</value></data>
+  <data name="TrainingAllocationClose" xml:space="preserve"><value>Chiudi</value></data>
 </root>

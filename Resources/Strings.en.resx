@@ -2854,4 +2854,17 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="AvailabilityRosterBan" xml:space="preserve"><value>Recorded suspension</value></data>
   <data name="AvailabilityRosterUnknown" xml:space="preserve"><value>Unverified</value></data>
   <data name="AvailabilityWindow" xml:space="preserve"><value>Injury · recorded window: {0}–{1}</value></data>
+  <data name="TrainingOptimize" xml:space="preserve"><value>Suggest best allocation…</value></data>
+  <data name="TrainingAllocationTitle" xml:space="preserve"><value>Coaching allocation</value></data>
+  <data name="TrainingAllocationCurrent" xml:space="preserve"><value>Best assigned coach</value></data>
+  <data name="TrainingAllocationCurrentStars" xml:space="preserve"><value>Current stars</value></data>
+  <data name="TrainingAllocationSuggested" xml:space="preserve"><value>Suggested coach</value></data>
+  <data name="TrainingAllocationProposedStars" xml:space="preserve"><value>Proposed stars</value></data>
+  <data name="TrainingAllocationDelta" xml:space="preserve"><value>Difference</value></data>
+  <data name="TrainingAllocationLimit" xml:space="preserve"><value>Max categories per coach</value></data>
+  <data name="TrainingAllocationMethod" xml:space="preserve"><value>One lead coach per category. The plan covers as many categories as possible, then maximises estimated stars. The limit is adjustable; workload and assistants are not modelled.</value></data>
+  <data name="TrainingAllocationTotals" xml:space="preserve"><value>Proposal: {0}/{1} categories covered · {2:0.#} ★ total</value></data>
+  <data name="TrainingAllocationCompared" xml:space="preserve"><value>Comparable total ({0}/{1} categories): {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
+  <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Current assignments cannot be compared.</value></data>
+  <data name="TrainingAllocationClose" xml:space="preserve"><value>Close</value></data>
 </root>

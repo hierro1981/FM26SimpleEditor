@@ -1234,4 +1234,17 @@
   <data name="AvailabilityRosterBan" xml:space="preserve"><value>Erfasste Sperre</value></data>
   <data name="AvailabilityRosterUnknown" xml:space="preserve"><value>Nicht überprüfbar</value></data>
   <data name="AvailabilityWindow" xml:space="preserve"><value>Verletzung · gespeicherter Zeitraum: {0}–{1}</value></data>
+  <data name="TrainingOptimize" xml:space="preserve"><value>Beste Einteilung vorschlagen…</value></data>
+  <data name="TrainingAllocationTitle" xml:space="preserve"><value>Trainereinteilung</value></data>
+  <data name="TrainingAllocationCurrent" xml:space="preserve"><value>Bester zugeteilter Trainer</value></data>
+  <data name="TrainingAllocationCurrentStars" xml:space="preserve"><value>Aktuelle Sterne</value></data>
+  <data name="TrainingAllocationSuggested" xml:space="preserve"><value>Vorgeschlagener Trainer</value></data>
+  <data name="TrainingAllocationProposedStars" xml:space="preserve"><value>Vorgeschlagene Sterne</value></data>
+  <data name="TrainingAllocationDelta" xml:space="preserve"><value>Differenz</value></data>
+  <data name="TrainingAllocationLimit" xml:space="preserve"><value>Max. Kategorien pro Trainer</value></data>
+  <data name="TrainingAllocationMethod" xml:space="preserve"><value>Ein Haupttrainer pro Kategorie. Der Vorschlag deckt möglichst viele Kategorien ab und maximiert dann die geschätzten Sterne. Das Limit ist einstellbar; Arbeitsbelastung und Assistenten werden nicht berücksichtigt.</value></data>
+  <data name="TrainingAllocationTotals" xml:space="preserve"><value>Vorschlag: {0}/{1} Kategorien abgedeckt · {2:0.#} ★ gesamt</value></data>
+  <data name="TrainingAllocationCompared" xml:space="preserve"><value>Vergleichbare Summe ({0}/{1} Kategorien): {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
+  <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Aktuelle Zuteilungen sind nicht vergleichbar.</value></data>
+  <data name="TrainingAllocationClose" xml:space="preserve"><value>Schließen</value></data>
 </root>

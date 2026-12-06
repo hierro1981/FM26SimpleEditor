@@ -1234,4 +1234,17 @@
   <data name="AvailabilityRosterBan" xml:space="preserve"><value>Suspension enregistrée</value></data>
   <data name="AvailabilityRosterUnknown" xml:space="preserve"><value>Non vérifiable</value></data>
   <data name="AvailabilityWindow" xml:space="preserve"><value>Blessure · période enregistrée : {0}–{1}</value></data>
+  <data name="TrainingOptimize" xml:space="preserve"><value>Proposer la meilleure répartition…</value></data>
+  <data name="TrainingAllocationTitle" xml:space="preserve"><value>Répartition des entraîneurs</value></data>
+  <data name="TrainingAllocationCurrent" xml:space="preserve"><value>Meilleur entraîneur affecté</value></data>
+  <data name="TrainingAllocationCurrentStars" xml:space="preserve"><value>Étoiles actuelles</value></data>
+  <data name="TrainingAllocationSuggested" xml:space="preserve"><value>Entraîneur proposé</value></data>
+  <data name="TrainingAllocationProposedStars" xml:space="preserve"><value>Étoiles proposées</value></data>
+  <data name="TrainingAllocationDelta" xml:space="preserve"><value>Écart</value></data>
+  <data name="TrainingAllocationLimit" xml:space="preserve"><value>Catégories max. par entraîneur</value></data>
+  <data name="TrainingAllocationMethod" xml:space="preserve"><value>Un responsable par catégorie. La proposition couvre le plus de catégories possible, puis maximise les étoiles estimées. La limite est réglable ; la charge et les adjoints ne sont pas modélisés.</value></data>
+  <data name="TrainingAllocationTotals" xml:space="preserve"><value>Proposition : {0}/{1} catégories couvertes · {2:0.#} ★ au total</value></data>
+  <data name="TrainingAllocationCompared" xml:space="preserve"><value>Total comparable ({0}/{1} catégories) : {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
+  <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Affectations actuelles non comparables.</value></data>
+  <data name="TrainingAllocationClose" xml:space="preserve"><value>Fermer</value></data>
 </root>

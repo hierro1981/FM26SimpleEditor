@@ -7,6 +7,7 @@ internal static class ClubOverviewChecks
     public static void Run(Action<bool, string> check)
     {
         CheckTranslations(check);
+        CheckAllocation(check);
         using var host = new Form { Size = new Size(1100, 750) };
         using var squad = new MySquadPanel { Dock = DockStyle.Fill };
         host.Controls.Add(squad); host.Show(); Application.DoEvents();
@@ -50,6 +51,8 @@ internal static class ClubOverviewChecks
                      new() { TeamId = 21, Assignments = null }]
         });
         var coaching = All(squad).OfType<DataGridView>().Single(g => g.Name == "ClubTrainingAssignments");
+        check(All(squad).OfType<Button>().Single(b => b.Name == "TrainingOptimize").Enabled,
+            "the selected squad can request a training allocation when coaches are available");
         DataGridViewRow Fitness() => coaching.Rows.Cast<DataGridViewRow>().Single(r => (string?)r.Cells["TrainingCategory"].Value == L10n.Get("CoachingCategory_Fitness"));
         check(coaching.Rows.Count == 9 && Fitness().Cells["TrainingAssigned"].Value!.ToString()!.Contains("Assigned") &&
             Fitness().Cells["TrainingAlternatives"].Value!.ToString()!.Contains("Stronger") &&
@@ -62,6 +65,21 @@ internal static class ClubOverviewChecks
         squad.ClearForSave(false);
         check(coaching.Rows.Count == 0 && finance.Rows.Count == 0, "switching saves clears club data");
         host.Close();
+    }
+
+    private static void CheckAllocation(Action<bool, string> check)
+    {
+        TrainingAllocationChoice[] choices = [
+            new(1, 0, 10), new(1, 1, 9), new(2, 0, 8), new(2, 1, 2), new(2, 2, 1)
+        ];
+        var strict = TrainingAllocation.Optimize(3, 1, choices);
+        check(strict.Count == 2 && strict.Sum(c => c.HalfStars) == 17 && strict.Single(c => c.Category == 1).CoachUid == 1,
+            "allocation optimizes jointly instead of picking the first category greedily");
+        var relaxed = TrainingAllocation.Optimize(3, 2, choices);
+        check(relaxed.Count == 3 && relaxed.Sum(c => c.HalfStars) == 20,
+            "allocation recomputes coverage and stars under a higher cap");
+        check(TrainingAllocation.Optimize(1, 2, [new(1, 0, 8), new(2, 0, 8, true)]).Single().CoachUid == 2,
+            "ties retain existing assignments when possible");
     }
 
     private static void CheckTranslations(Action<bool, string> check)

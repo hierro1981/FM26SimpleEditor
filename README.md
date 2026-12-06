@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.5.0
+# FM Simple Editor · v16.6.0
 
 [![Download totali](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ Editor gratuito per **Football Manager 26 e 27** su Windows. Apri un salvataggio
 
 ## Compatibilità FM26 e FM27
 
-FM Simple Editor **16.5.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
+FM Simple Editor **16.6.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
 
 **La mia squadra → Finanze** permette di consultare e modificare il saldo corrente del club nella valuta base del salvataggio. I budget per trasferimenti e stipendi non sono modificabili. Le modifiche vengono salvate in un nuovo file, così puoi conservare l’originale.
 
@@ -47,6 +47,8 @@ Cerca per nome, squadra, ID pubblico o ID interno. Il filtro delle squadre accet
 
 **Ruolo, attributi e colonne…** permette di combinare soglie sulla scala 1–20 (per esempio Accelerazione ≥ 14 e Decisioni ≥ 12), ordinare per idoneità stimata a un ruolo tattico e scegliere quali attributi mostrare come colonne ordinabili. Le colonne scelte vengono ricordate.
 
+Il filtro **Genere (settore del club)** distingue maschile e femminile usando il settore registrato del club. Svincolati e giocatori con dati mancanti o incoerenti risultano **Non determinato**.
+
 I giocatori in prestito sono evidenziati; puoi mostrarli sotto la squadra in cui giocano oppure sotto quella proprietaria. Le colonne si possono ordinare e ridimensionare. La ricerca considera l’intero salvataggio e mostra fino a 2.500 risultati alla volta: restringi i filtri se ne trovi di più.
 
 Puoi modificare attributi, familiarità nelle posizioni, abilità attuale e potenziale. La modifica della data di nascita si abilita quando il dato è leggibile senza ambiguità. I pulsanti copia permettono di copiare nome e identificativi.
@@ -63,7 +65,7 @@ Puoi anche aggiungere giocatori all’elenco di confronto; ogni giocatore aperto
 
 **La mia squadra** individua il club del primo allenatore umano riconosciuto nel salvataggio. Mostra la prima squadra per impostazione iniziale; puoi scegliere le altre squadre disponibili oppure tutti i giocatori del club.
 
-- **Rosa:** elenco ordinato inizialmente per posizione e abilità attuale.
+- **Rosa:** elenco ordinato inizialmente per posizione e abilità attuale. La colonna **Disponibilità** mostra gli stessi infortuni e squalifiche registrate della scheda giocatore. Passa il mouse sulla cella per consultare le date e l’ambito, quando disponibili.
 - **Migliori per posizione:** seleziona posizione e sottoruolo per vedere un numero configurabile di candidati (10 predefiniti). Con **Ctrl/Shift+clic** sul campo puoi richiedere due posizioni; un secondo selettore permette anche due sottoruoli differenti nella stessa posizione.
 - **Migliori per tattica:** scegli una tattica della prima squadra e uno slot nei campi affiancati. Valuta i candidati per la fase in possesso, non in possesso o entrambe, con i sottoruoli effettivi della tattica. Il filtro della rosa si applica anche a questi suggerimenti. **Cerca alternative fuori rosa** apre la ricerca per lo slot selezionato, escludendo i giocatori del tuo club.
 - **Staff:** consulta incarichi, identità, contratti, abilità, personalità, preferenze e attributi professionali aggiuntivi su scala 1–20, dove leggibili. Puoi cercare anche per incarico. È una vista in sola lettura; «categoria» segnala quando non è ancora riconosciuta la qualifica specifica.
@@ -102,6 +104,11 @@ In **Opzioni → Verifica aggiornamenti all’avvio**, puoi attivare o disattiva
 ## Storico delle release
 
 Le voci seguenti descrivono le funzionalità al momento di ciascun rilascio; per il supporto attuale consulta la sezione di compatibilità iniziale.
+
+### v16.6.0
+
+- Infortuni e squalifiche registrate in sola lettura nella scheda giocatore e nella rosa. In FM27 sono visibili anche gli infortuni con una finestra di date e senza tipo leggibile.
+- Filtro maschile, femminile o non determinato in base al settore del club.
 
 ### v16.5.0
 

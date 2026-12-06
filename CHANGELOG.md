@@ -1,6 +1,6 @@
 # Changelog
 
-### v16.6.0 (in sviluppo)
+### v16.6.0
 
 - **Disponibilità FM27:** rileva anche gli infortuni per cui il salvataggio contiene una finestra di date, senza tipo di infortunio.
 

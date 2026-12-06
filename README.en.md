@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.5.0
+# FM Simple Editor · v16.6.0
 
 [![Total downloads](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ A free **Football Manager 26 and 27** editor for Windows. Open a save, find a pl
 
 ## FM26 and FM27 compatibility
 
-FM Simple Editor **16.5.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
+FM Simple Editor **16.6.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 
@@ -47,6 +47,8 @@ Search by name, club, public ID or internal ID. Team filtering accepts part of a
 
 **Role, attributes and columns…** lets you combine thresholds on the 1–20 scale (for example, Acceleration ≥ 14 and Decisions ≥ 12), rank players by estimated fit for a tactical role, and add sortable attribute columns. Your column choices are remembered.
 
+**Gender (club category)** uses the club’s recorded category to filter men’s and women’s players. Free agents and players with missing or conflicting data remain **Undetermined**.
+
 Loan players are highlighted. Choose whether to list them under their playing club or parent club. Columns can be sorted and resized. Search covers the entire save and displays up to 2,500 results at a time; narrow the filters when there are more matches.
 
 Edit attributes, positional familiarity, current ability and potential ability. Date-of-birth editing is enabled when the value can be read unambiguously. Copy buttons provide the player’s name and identifiers.
@@ -63,7 +65,7 @@ Players can also be added to the comparison list; every opened player is added a
 
 **My squad** identifies the club managed by the save’s first recognised human manager. It defaults to the first team; select another available squad or all club players when needed.
 
-- **Squad list:** initially sorted by position, then current ability.
+- **Squad list:** initially sorted by position, then current ability. **Availability** shows injuries and recorded suspensions, also shown on the player profile. Hover over the cell for dates and suspension scope where available.
 - **Best by position:** select a position and tactical role to see a configurable number of candidates (10 by default). **Ctrl/Shift+click** on the pitch requests two positions; a second selector also supports different roles in the same position.
 - **Best by tactic:** choose a first-team tactic and a slot on the paired pitches. Assess candidates for in possession, out of possession or both, using the tactic’s actual roles. The squad filter also applies to these recommendations. **Find players outside the club** opens a search for the selected slot and excludes players from your club.
 - **Staff:** view readable jobs, identity, contracts, ability, personality, preferences and additional professional attributes on a 1–20 scale. You can also search by job. This is read only; “category” indicates that the specific title is not decoded yet.
@@ -100,6 +102,11 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - Creating players, moving them between clubs, editing staff or tactics, and live editing are not available.
 
 ## Changes, newest first
+
+### v16.6.0
+
+- View injuries and recorded suspensions on the player profile and squad roster. FM27 also shows injuries recorded with a date window but no readable type.
+- Filter players by their club’s men’s or women’s category, or show undetermined cases.
 
 ### v16.5.0
 

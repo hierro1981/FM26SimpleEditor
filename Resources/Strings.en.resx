@@ -2867,4 +2867,7 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="TrainingAllocationCompared" xml:space="preserve"><value>Comparable total ({0}/{1} categories): {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
   <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Current assignments cannot be compared.</value></data>
   <data name="TrainingAllocationClose" xml:space="preserve"><value>Close</value></data>
+  <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Include other compatible jobs</value></data>
+  <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Also show people with the required secondary job or a job affinity of at least 15/20. Training stars alone do not qualify.</value></data>
+  <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Selected category stars</value></data>
 </root>

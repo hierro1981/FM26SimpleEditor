@@ -205,13 +205,24 @@ public static class StaffRecruitment
         }
         return new(band, score, reasons, noClearUpgrade);
     }
-    public static IReadOnlyList<StaffCandidate> Rank(StaffRecruitmentResult data, StaffSearchProfile profile, long offeredWage = 0, bool ignoreInterest = false, string search = "", string? currentJob = null, string targetSquad = "any", string currentSquad = "any", int minimumYouthWork = 12, int? currentJobCode = null, bool includeUnassigned = false)
+    private static bool MatchesTrainingJob(StaffRow person, StaffSearchProfile profile, bool includeUnassigned,
+        bool includeOtherTrainingJobs)
+    {
+        if (profile.CategoryKey is null) return true;
+        string wanted = DesiredJob(profile);
+        if (!person.NoClubRecord && person.JobKey == wanted) return true;
+        bool documentedFit = person.SecondaryJobKey == wanted || JobPreference(person, profile) is >= 15;
+        return documentedFit && (person.NoClubRecord ? includeUnassigned : includeOtherTrainingJobs);
+    }
+
+    public static IReadOnlyList<StaffCandidate> Rank(StaffRecruitmentResult data, StaffSearchProfile profile, long offeredWage = 0, bool ignoreInterest = false, string search = "", string? currentJob = null, string targetSquad = "any", string currentSquad = "any", int minimumYouthWork = 12, int? currentJobCode = null, bool includeUnassigned = false, bool includeOtherTrainingJobs = false)
     {
         if (data.Status != "ready") return [];
         // Avoid treating the easiest of two concurrent employers as the only job to leave.
         return data.Staff.Where(p => !p.IsHumanManager && p.ClubUid != data.ClubUid)
             .GroupBy(p => p.Uid).Select(g => g.OrderByDescending(p => p.ClubReputation ?? int.MaxValue).ThenByDescending(p => p.Wage).First())
             .Where(p => profile.Key != "doctor" || p.JobKey == "doctor")
+            .Where(p => MatchesTrainingJob(p, profile, includeUnassigned, includeOtherTrainingJobs))
             .Where(p => includeUnassigned && p.NoClubRecord || string.IsNullOrEmpty(currentJob) || (currentJob == "__unknown"
                 ? !p.JobCode.HasValue || !Roles.Any(r => r.Key == p.JobKey)
                 : p.JobCode.HasValue && p.JobKey == currentJob))
@@ -220,8 +231,19 @@ public static class StaffRecruitment
             .Where(p => !StaffSquads.Youth(targetSquad) || !StaffSquads.UsesYouthWork(profile) ||
                 Attribute(p, "working_with_youngsters") is int youth && youth >= Math.Clamp(minimumYouthWork, 1, 20))
             .Select(p => (Person: p, Profile: profile.Key == "__all" ? CurrentProfile(p) ?? AllRoles : profile))
-            .Select(x => new StaffCandidate(x.Person, x.Profile, Quality(x.Person, x.Profile), StaffSquads.ForTarget(Estimate(x.Person, x.Profile, data, offeredWage, currentJobCode), x.Person, targetSquad),
-                CoachingStars.Calculate(x.Person).Where(c => c.Score.HasValue).OrderByDescending(c => c.Score).FirstOrDefault()) { TargetJobCode = currentJobCode })
+            .Select(x =>
+            {
+                var coaching = CoachingStars.Calculate(x.Person);
+                var rating = x.Profile.CategoryKey is string key
+                    ? coaching.Single(c => c.Category.Key == key)
+                    : coaching.Where(c => c.Score.HasValue).OrderByDescending(c => c.Score).FirstOrDefault();
+                double? quality = x.Profile.CategoryKey is null ? Quality(x.Person, x.Profile) : rating?.Score / 15.0;
+                return (x.Person, x.Profile, Quality: quality, Rating: rating);
+            })
+            .Where(x => x.Profile.CategoryKey is null || x.Quality.HasValue)
+            .Select(x => new StaffCandidate(x.Person, x.Profile, x.Quality,
+                StaffSquads.ForTarget(Estimate(x.Person, x.Profile, data, offeredWage, currentJobCode), x.Person, targetSquad), x.Rating)
+                { TargetJobCode = currentJobCode })
             .Where(c => (ignoreInterest || c.Interest.Band != StaffInterest.Unlikely) &&
                 (string.IsNullOrWhiteSpace(search) || TextSearch.Contains(c.Name, search) || TextSearch.Contains(c.Club, search) || TextSearch.Contains(c.CurrentRole, search) || c.Person.SecondaryJobCode.HasValue && TextSearch.Contains(c.Person.SecondaryRoleDisplay, search) || TextSearch.Contains(c.Team, search) || c.Person.TeamId?.ToString().Contains(search) == true || c.Person.Uid.ToString().Contains(search) || c.Person.Id?.ToString().Contains(search) == true))
             .OrderBy(c => StaffSquads.AssignmentPriority(c.Person, targetSquad)).ThenByDescending(c => c.Quality.HasValue).ThenByDescending(c => c.Quality).ThenByDescending(c => ignoreInterest ? 0 : c.Interest.Score).ThenBy(c => c.Name).ThenBy(c => c.Person.Uid).ToArray();

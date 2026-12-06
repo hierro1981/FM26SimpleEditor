@@ -2,6 +2,8 @@
 
 ### In sviluppo
 
+- **Trova staff:** le categorie di allenamento filtrano per incarico compatibile e mostrano le stelle della categoria selezionata.
+
 - **Caricamento:** riferimenti dei giocatori precaricati all’apertura e dati dello staff del club riutilizzati nella stessa sessione.
 
 - **Allenamento:** proposta di allocazione per squadra con limite per preparatore e confronto delle stelle per categoria e nel totale.

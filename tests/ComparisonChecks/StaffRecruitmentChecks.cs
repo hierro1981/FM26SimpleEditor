@@ -103,10 +103,25 @@ internal static class StaffRecruitmentChecks
         check(StaffRecruitment.Rank(data,scout,search:"Person 2").Single().Uid==2, "recruitment search uses actual candidate identity");
         check(StaffRecruitment.Rank(data,StaffRecruitment.AllRoles,ignoreInterest:true,search:"Person 2").Single().Uid==2,
             "all-roles search still filters by candidate name");
-        foreach(var category in StaffRecruitment.Training)
+        foreach (var category in StaffRecruitment.Training)
         {
-            var row=StaffRecruitment.Rank(data,category).First();
-            check(row.RoleStars==CoachingStars.Calculate(good).Single(c=>c.Category.Key==category.CategoryKey).Stars, "recruitment and staff share training stars " + category.Key);
+            var trainer = Person(30);
+            trainer.JobKey = StaffRecruitment.DesiredJob(category);
+            trainer.Attributes["coaching_tactical"] = 10;
+            var manager = Person(31, value: 20); manager.JobKey = "manager";
+            manager.JobPreferences[trainer.JobKey] = 18;
+            var scoutWithHighStars = Person(32, value: 20);
+            var unassigned = Person(33);
+            unassigned.NoClubRecord = true; unassigned.JobKey = null; unassigned.JobCode = null;
+            unassigned.JobPreferences[trainer.JobKey] = 18;
+            data.Staff = [trainer, manager, scoutWithHighStars, unassigned];
+            var row = StaffRecruitment.Rank(data, category, ignoreInterest: true).Single();
+            var stars = CoachingStars.Calculate(trainer).Single(c => c.Category.Key == category.CategoryKey).Stars;
+            check(row.Uid == 30 && row.RoleStars == stars && row.TrainingStars == stars &&
+                row.BestTraining?.Category.Key == category.CategoryKey, "recruitment uses the requested training job and category: " + category.Key);
+            var wider = StaffRecruitment.Rank(data, category, ignoreInterest: true, includeUnassigned: true, includeOtherTrainingJobs: true);
+            check(wider.Select(r => r.Uid).ToHashSet().SetEquals([30u, 31u, 33u]),
+                "expanded search requires independent evidence for other jobs and recovered staff: " + category.Key);
         }
         check(StaffRecruitment.Roles.Select(r=>r.Key).Distinct().Count()==StaffRecruitment.Roles.Count && StaffRecruitment.Roles.All(r=>L10n.Keys.Contains("StaffJob_"+r.Key)), "every job profile has a unique translated supported label");
         var recoveryProfile=StaffRecruitment.Roles.Single(r=>r.Key=="sports_scientist");

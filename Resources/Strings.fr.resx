@@ -1247,4 +1247,7 @@
   <data name="TrainingAllocationCompared" xml:space="preserve"><value>Total comparable ({0}/{1} catégories) : {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
   <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Affectations actuelles non comparables.</value></data>
   <data name="TrainingAllocationClose" xml:space="preserve"><value>Fermer</value></data>
+  <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Inclure les autres fonctions compatibles</value></data>
+  <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Affiche aussi les personnes ayant la fonction requise comme poste secondaire ou une affinité d’au moins 15/20. Les étoiles seules ne suffisent pas.</value></data>
+  <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Étoiles de la catégorie choisie</value></data>
 </root>

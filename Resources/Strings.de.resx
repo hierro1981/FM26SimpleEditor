@@ -1247,4 +1247,7 @@
   <data name="TrainingAllocationCompared" xml:space="preserve"><value>Vergleichbare Summe ({0}/{1} Kategorien): {2:0.#} → {3:0.#} ★ ({4:+0.#;-0.#;0})</value></data>
   <data name="TrainingAllocationNoBaseline" xml:space="preserve"><value>Aktuelle Zuteilungen sind nicht vergleichbar.</value></data>
   <data name="TrainingAllocationClose" xml:space="preserve"><value>Schließen</value></data>
+  <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Andere passende Aufgaben einbeziehen</value></data>
+  <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Zeigt auch Personen mit passender Zweitaufgabe oder einer Eignung von mindestens 15/20. Trainingssterne allein reichen nicht aus.</value></data>
+  <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Sterne der gewählten Kategorie</value></data>
 </root>

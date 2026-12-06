@@ -25,6 +25,13 @@ class StaffReaderTests(unittest.TestCase):
         club=NS(uid=10,teams=[NS(club_uid=10),NS(club_uid=20)])
         return NS(save=NS(info=NS(game_date=dt.date(2028,3,28)),managed_clubs=lambda:[NS(club_uid=10)],clubs=lambda:[club],staff=lambda:people))
 
+    def test_managed_staff_is_reused_per_open_save(self):
+        store = self.store()
+        first = read_my_staff(store, 10)
+        store.save.staff = lambda: self.fail('staff should not be read again')
+        self.assertIs(read_my_staff(store, 10), first)
+        self.assertIsNot(read_my_staff(self.store(), 10), first)
+
     def test_parent_and_affiliate_only_not_other_clubs(self):
         result=read_my_staff(self.store(),10)
         self.assertEqual(result['status'],'ready')

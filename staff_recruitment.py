@@ -11,6 +11,9 @@ from staff_reader import (PERSONALITY, PREFERENCES, values, attributes_at_block,
 
 def indexed_blocks(store):
     """Discover staff headers in one bounded pass, not one database scan per UID."""
+    cached = getattr(store, '_indexed_staff_blocks', None)
+    if cached is not None:
+        return cached
     from fmsave.readers.staff import (find_staff_layouts, discover_contracts,
         read_staff_lists, locate_listed_header, _header_reader, _header_values,
         _read_ability_block)
@@ -45,7 +48,15 @@ def indexed_blocks(store):
             continue
         ability_at = header + layout.ability_base_offset + layout.entry_bytes * raw[header + layout.entry_count_offset]
         result.setdefault(identity[0], []).append((header, ability_at, block))
-    return result, layout
+    store._indexed_staff_blocks = (result, layout)
+    return store._indexed_staff_blocks
+
+
+def matching_staff_block(person, blocks):
+    matches = [b for b in blocks.get(person.uid, [])
+               if b[2].ability == person.ability and b[2].preferences == person.preferences
+               and all(person.unknown.get(k) == v for k, v in b[2].unknown.items())]
+    return matches[0] if len(matches) == 1 else None
 
 
 def recruitment_pool(store, progress=None):
@@ -69,10 +80,7 @@ def recruitment_pool(store, progress=None):
     for i, person in enumerate(people):
         if person.is_human_manager:
             continue
-        matches = [b for b in blocks.get(person.uid, [])
-                   if b[2].ability == person.ability and b[2].preferences == person.preferences
-                   and all(person.unknown.get(k) == v for k, v in b[2].unknown.items())]
-        block = matches[0] if len(matches) == 1 else None
+        block = matching_staff_block(person, blocks)
         attributes = values(person.attributes, ('adaptability',))
         if block is not None:
             attributes.update(attributes_at_block(store.raw, block[:2], layout))

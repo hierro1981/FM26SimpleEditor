@@ -1,6 +1,7 @@
 """Local FM26 editor service. JSON lines are ASCII-safe on Windows."""
 import unicodedata
 import datetime as dt
+from collections import OrderedDict
 import calendar
 import json
 from pathlib import Path
@@ -405,7 +406,9 @@ class PlayerStore:
                 del self.attribute_offsets[key]
             self.club_gender_cache = None
             self.availability_injuries = None
+            self.birth_decoder = None
             self.birth_cache = {}
+            self.detail_cache = OrderedDict()
             self.league_cache = {}
             self.league_tables_cache = None
             self.rows = []
@@ -463,9 +466,11 @@ class PlayerStore:
             start, end = self.offsets(player)
             schema = self.save.info.section_schemas.get("game_db")
             layout = find_layout(PersonBlockLayout, "game_db", schema, self.save.info.build).layout
-            context = self.save._context
-            decoder = build_person_block_decoder(layout, context.name_pools(), context.club_index(),
-                                                  self.save.info.game_date, self.save.info.file_name)
+            if self.birth_decoder is None:
+                context = self.save._context
+                self.birth_decoder = build_person_block_decoder(layout, context.name_pools(), context.club_index(),
+                                                                self.save.info.game_date, self.save.info.file_name)
+            decoder = self.birth_decoder
             first = start + layout.window_start_offset + decoder.zero_offset_from_birth
             candidates = []
             for zero_at in iter_marker_run_starts(self.raw, first, end, decoder.marker_table, decoder.marker_needle):
@@ -488,13 +493,11 @@ class PlayerStore:
             if team is not None:
                 if self.league_tables_cache is None:
                     report(progress, 5, "Lettura delle classifiche del salvataggio")
-                    self.league_tables_cache = list(self.save.league_tables())
+                    self.league_tables_cache = self.load_league_tables()
                 report(progress, 65, "Identificazione della divisione della squadra")
                 # Conservative division-shape rule documented by fmsave; never infer from nation.
                 candidates = [table for table in self.league_tables_cache
-                              if 18 <= table.club_count <= 26 and table.rows
-                              and all(row.rounds_per_venue == table.club_count - 1 for row in table.rows)
-                              and any(row.team_id == team for row in table.rows)]
+                              if any(row.team_id == team for row in table.rows)]
                 groups = {tuple(sorted(row.team_id for row in table.rows)): table for table in candidates}
                 if len(groups) == 1:
                     teams, table = next(iter(groups.items()))
@@ -509,6 +512,26 @@ class PlayerStore:
         report(progress, 100, "Riferimento del campionato completato")
         return result
 
+    def load_league_tables(self):
+        return [table for table in self.save.league_tables()
+                if 18 <= table.club_count <= 26 and table.rows
+                and all(row.rounds_per_venue == table.club_count - 1 for row in table.rows)]
+
+    def preload_player_references(self, progress=None):
+        report(progress, 0, "Lettura delle classifiche del salvataggio")
+        try:
+            self.league_tables_cache = self.load_league_tables()
+        except Exception:
+            # Leave the optional reference lazy on failure; opening a save still works.
+            pass
+        report(progress, 70, "Lettura di infortuni e squalifiche")
+        try:
+            self.availability_injuries = current_injuries(self.save)
+        except Exception:
+            # A reader failure must not stop loading the file.
+            self.availability_injuries = (None, {})
+        report(progress, 100, "Dati giocatore pronti")
+
     def availability_for(self, player):
         if self.availability_injuries is None:
             self.availability_injuries = current_injuries(self.save)
@@ -517,6 +540,20 @@ class PlayerStore:
     def inspect(self, uid, progress=None, include_availability=False):
         report(progress, 0, "Identificazione del giocatore")
         player = self.player(uid)
+        result = self.detail_cache.get(uid)
+        if result is None:
+            result = self.decode_detail(player, progress)
+            self.detail_cache[uid] = result
+            if len(self.detail_cache) > 256:
+                self.detail_cache.popitem(last=False)
+        else:
+            self.detail_cache.move_to_end(uid)
+        if include_availability:
+            report(progress, 94, "Lettura di infortuni e squalifiche")
+            return {**result, "availability": self.availability_for(player)}
+        return result
+
+    def decode_detail(self, player, progress):
         start, _ = self.offsets(player)
         layout = self.layout
         names = iter(layout.attribute_field_order)
@@ -525,7 +562,7 @@ class PlayerStore:
         for index in range(layout.attribute_count):
             key = "left_foot" if index == layout.left_foot_index else "right_foot" if index == layout.right_foot_index else next(names)
             attributes.append(dict(index=index, key=key, value=self.raw[start+layout.attributes_offset+index]))
-            report(progress, 10+20*(index+1)/layout.attribute_count, "Lettura degli attributi del giocatore", index+1, layout.attribute_count, "attributi")
+        report(progress, 29, "Lettura degli attributi del giocatore", len(attributes), len(attributes), "attributi")
         report(progress, 30, "Lettura delle posizioni del giocatore")
         positions = [dict(index=index, key=key, value=self.raw[start+layout.ratings_offset+index])
                      for index, key in enumerate(layout.position_codes)]
@@ -533,13 +570,9 @@ class PlayerStore:
         birth_at, warning = self.birth_offset(player)
         report(progress, 60, "Lettura di abilità attuale e potenziale")
         raw_pa = struct.unpack_from("<h", self.raw, start+layout.potential_ability_offset)[0]
-        league = self.league_reference(player, scaled(progress, 65, 88 if include_availability else 95))
-        result = dict(player=player_row(player, self.save.info.game_date), attributes=attributes, positions=positions,
-                      birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
-        if include_availability:
-            report(progress, 91, "Lettura di infortuni e squalifiche")
-            result["availability"] = self.availability_for(player)
-        return result
+        league = self.league_reference(player, scaled(progress, 65, 93))
+        return dict(player=player_row(player, self.save.info.game_date), attributes=attributes, positions=positions,
+                    birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
 
     def balance_patch(self, request, data):
         from fmsave.readers.finances import find_finance_layouts, locate_finance_chain, _inspect_sponsor_chain, read_current_balance
@@ -687,7 +720,9 @@ def serve():
                 command = request.get("command")
                 progress = ProgressReporter() if command in {"open", "save", "save_balance", "save_changes", "inspect", "my_squad", "my_staff", "my_tactics", "staff_recruitment", "club_overview"} else None
                 if command == "open":
-                    new_store = PlayerStore(request["source"], scaled(progress, 0, 95))
+                    new_store = PlayerStore(request["source"], scaled(progress, 0, 83))
+                    if request.get("preloadReferences") is True:
+                        new_store.preload_player_references(scaled(progress, 83, 96))
                     if store is not None:
                         store.close()
                     store = new_store

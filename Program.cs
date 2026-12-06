@@ -781,7 +781,7 @@ public sealed class MainForm : Form
         SetBusy(true, L10n.Get("Text_beb6c62f8917"), determinate: true);
         try
         {
-            var result = await backend.Send<OpenResult>(new { command = "open", source = dialog.FileName }, ReportProgress);
+            var result = await backend.Send<OpenResult>(new { command = "open", source = dialog.FileName, preloadReferences = true }, ReportProgress);
             ReportProgress(new BackendProgress { Percent = 98, Phase = L10n.Get("Text_e2d47e04db5f") });
             await Task.Yield();
             catalog = result.Players; catalogByUid = catalog.ToDictionary(player => player.Uid); file.Text = result.Source;

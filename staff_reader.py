@@ -1,4 +1,5 @@
 """Read-only staff at a verified human-managed club; no guessed job titles."""
+from fmsave import FmsaveError
 from operation_progress import report
 from save_compatibility import edition, capabilities
 from staff_teams import team_index, team_fields
@@ -123,6 +124,11 @@ def read_my_staff(store, club_uid, progress=None):
     try:
         if type(club_uid) is not int or not 0 <= club_uid <= 4294967295:
             raise ValueError('ID club non valido')
+        cache = getattr(store, '_managed_staff_cache', None)
+        if cache is None:
+            cache = store._managed_staff_cache = {}
+        if club_uid in cache:
+            return cache[club_uid]
         managed = {club.club_uid for club in store.save.managed_clubs()}
         if club_uid not in managed:
             return dict(status='none', clubUid=club_uid, staff=[])
@@ -135,6 +141,7 @@ def read_my_staff(store, club_uid, progress=None):
         teams = team_index(clubs, read_team_types(store, clubs))
         decoded = list(store.save.staff())
         native_layout = None
+        blocks = None
         job_reader = None
         if getattr(store, 'raw', None) is not None:
             try:
@@ -142,6 +149,12 @@ def read_my_staff(store, club_uid, progress=None):
                 native_layout = find_staff_layouts(store.save.info.section_schemas, store.save.info.build).staff
             except (AttributeError, ValueError, LookupError):
                 pass  # Optional extension: keep the ordinary staff data available.
+            if native_layout is not None:
+                try:
+                    from staff_recruitment import indexed_blocks, matching_staff_block
+                    blocks, _ = indexed_blocks(store)
+                except (FmsaveError, AttributeError, ValueError, LookupError, OSError):
+                    pass  # Keep the validated per-person fallback.
             try:
                 from staff_jobs import StaffJobReader
                 job_reader = StaffJobReader(store)
@@ -160,7 +173,8 @@ def read_my_staff(store, club_uid, progress=None):
                 job = {}
                 block = None
                 if native_layout is not None:
-                    block = native_staff_block(store.raw, person, native_layout)
+                    indexed = matching_staff_block(person, blocks) if blocks is not None else None
+                    block = indexed[:2] if indexed is not None else native_staff_block(store.raw, person, native_layout)
                     attributes.update(attributes_at_block(store.raw, block, native_layout))
                     reputation = reputation_at_block(store.raw, block, native_layout)
                     preferences.update(preferences_at_block(store.raw, block, native_layout))
@@ -184,7 +198,9 @@ def read_my_staff(store, club_uid, progress=None):
             if person.club_uid in associated or (index + 1) % 1000 == 0 or index + 1 == len(decoded):
                 report(progress, 10 + 90 * (index + 1) / max(1, len(decoded)),
                        'Preparazione elenco dello staff', index + 1, len(decoded), 'persone')
-        return dict(status='ready', clubUid=club_uid, staff=result, experimental=capabilities(store.save.info)['experimental'],
-                    gameDate=store.save.info.game_date.isoformat())
+        response = dict(status='ready', clubUid=club_uid, staff=result, experimental=capabilities(store.save.info)['experimental'],
+                        gameDate=store.save.info.game_date.isoformat())
+        cache[club_uid] = response
+        return response
     except Exception as exc:
         return dict(status='unavailable', clubUid=club_uid, staff=[], error=str(exc))

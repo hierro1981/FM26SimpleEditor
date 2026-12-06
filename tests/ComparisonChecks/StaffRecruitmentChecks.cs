@@ -202,6 +202,7 @@ internal static class StaffRecruitmentChecks
         check(((StaffSearchProfile)choice.SelectedItem!).Key=="sports_scientist" && jobs.SelectedItem!.ToString()=="Sports scientist" && grid.Rows.Count==1,
             "Italian recovery labels retain the same decoded job and selected profile after switching to English");
         jobs.SelectedIndex=0;mode.SelectedIndex=1;
+        good.JobKey = "coach";
         good.Reputation = new() { ["home"] = 6461, ["current"] = 6461, ["world"] = 3365 };
         good.JobPreferences = new() { ["coach"] = 15 };
         data.Staff = [good]; panel.SetData(data); Application.DoEvents();

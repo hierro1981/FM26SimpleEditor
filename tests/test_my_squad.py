@@ -24,7 +24,8 @@ class MySquadTests(unittest.TestCase):
                     left_foot_index=2, right_foot_index=3, attributes_offset=0)
         return NS(save=NS(managed_clubs=lambda:[manager] if managed else [], clubs=lambda:[club]),
                   rows=rows, layout=layout, raw=bytes([50,75,10,20]),
-                  player=lambda uid:NS(uid=uid), offsets=lambda p:(0,4))
+                  player=lambda uid:NS(uid=uid), offsets=lambda p:(0,4),
+                  availability_for=lambda player: dict(injuries=[], suspensions=[] if player.uid == 1 else None))
 
     def test_exact_team_ids_include_affiliate_but_exclude_loans_and_name_matches(self):
         result=read_my_squad(self.store())
@@ -60,6 +61,8 @@ class MySquadTests(unittest.TestCase):
         player=result['players'][0]
         self.assertEqual([(a['key'],a['value']) for a in player['attributes']], [('passing',50),('technique',75),('left_foot',10),('right_foot',20)])
         self.assertEqual(player['positions'],[dict(key='MC',value=20)])
+        self.assertEqual(player['availability'], dict(injuries=[], suspensions=[]))
+        self.assertIsNone(result['players'][1]['availability']['suspensions'])
 
     def test_unemployed_manager_does_not_fall_back_to_arbitrary_club(self):
         store=self.store(managed=False)

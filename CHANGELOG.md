@@ -4,7 +4,7 @@
 
 - **Ricerca giocatori:** filtro maschile, femminile o non determinato, basato sul settore registrato del club.
 
-- **Disponibilità giocatori:** la scheda mostra infortuni con rientro previsto e squalifiche registrate, in sola lettura.
+- **Disponibilità giocatori:** la scheda giocatore e la rosa della propria squadra mostrano infortuni con rientro previsto e squalifiche registrate, in sola lettura.
 
 ### v16.5.0
 

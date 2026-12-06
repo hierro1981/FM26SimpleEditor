@@ -465,6 +465,11 @@ class PlayerStore:
         report(progress, 100, "Riferimento del campionato completato")
         return result
 
+    def availability_for(self, player):
+        if self.availability_injuries is None:
+            self.availability_injuries = current_injuries(self.save)
+        return player_availability(player, self.save.info.game_date, self.availability_injuries)
+
     def inspect(self, uid, progress=None, include_availability=False):
         report(progress, 0, "Identificazione del giocatore")
         player = self.player(uid)
@@ -489,9 +494,7 @@ class PlayerStore:
                       birthEditable=birth_at is not None, birthWarning=warning, rawPa=raw_pa, league=league)
         if include_availability:
             report(progress, 91, "Lettura di infortuni e squalifiche")
-            if self.availability_injuries is None:
-                self.availability_injuries = current_injuries(self.save)
-            result["availability"] = player_availability(player, self.save.info.game_date, self.availability_injuries)
+            result["availability"] = self.availability_for(player)
         return result
 
     def balance_patch(self, request, data):

@@ -52,7 +52,7 @@ def read_my_squad(store, progress=None):
             for at in range(layout.attribute_count):
                 key = 'left_foot' if at == layout.left_foot_index else 'right_foot' if at == layout.right_foot_index else next(names)
                 attributes.append(dict(index=at, key=key, value=store.raw[start + layout.attributes_offset + at]))
-            players.append(dict(player=row, attributes=attributes,
+            players.append(dict(player=row, attributes=attributes, availability=store.availability_for(player),
                                 positions=[dict(key=key, value=value) for key, value in row['positions'].items()]))
             report(progress, 15 + 85 * (index + 1) / max(1, len(members)),
                    'Lettura della rosa e degli attributi', index + 1, len(members), 'giocatori')

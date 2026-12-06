@@ -2849,4 +2849,8 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="SearchGenderWomen" xml:space="preserve"><value>Femminile (F)</value></data>
   <data name="SearchGenderUnknown" xml:space="preserve"><value>Non determinato</value></data>
   <data name="SearchGenderHint" xml:space="preserve"><value>Il filtro usa il settore registrato del club, dove disponibile. Chi è senza club o ha dati incongruenti resta non determinato.</value></data>
+  <data name="AvailabilityRosterTitle" xml:space="preserve"><value>Disponibilità</value></data>
+  <data name="AvailabilityRosterInjury" xml:space="preserve"><value>Infortunio</value></data>
+  <data name="AvailabilityRosterBan" xml:space="preserve"><value>Squalifica registrata</value></data>
+  <data name="AvailabilityRosterUnknown" xml:space="preserve"><value>Non verificabile</value></data>
 </root>

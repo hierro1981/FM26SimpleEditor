@@ -69,6 +69,27 @@ public sealed class PlayerAvailability
     public List<PlayerInjury> Injuries { get; set; } = [];
     public bool InjuriesUncertain { get; set; }
     public List<PlayerBan>? Suspensions { get; set; }
+
+    public bool HasInjury => Injuries.Count > 0;
+    public bool HasSuspension => Suspensions?.Count > 0;
+    public bool Incomplete => InjuriesUncertain || Suspensions is null;
+    private static string Date(DateTime value) => value.ToString("d", L10n.Culture);
+
+    public string[] InjuryEntries() => Injuries.OrderByDescending(row => row.Date).Select(row =>
+        L10n.Format("AvailabilityReturn", row.Name ?? L10n.Get("AvailabilityUnnamedInjury"), Date(row.Date))).ToArray();
+
+    public string[] SuspensionEntries() => Suspensions?.OrderByDescending(row => row.Date).Select(row =>
+    {
+        string scope = row.Scope switch
+        {
+            "competition" => row.CompetitionName ?? L10n.Format("AvailabilityCompetition", row.CompetitionId?.ToString() ?? "—"),
+            "nation" => L10n.Format("AvailabilityNation", row.NationId?.ToString() ?? "—"),
+            "europe" => L10n.Get("AvailabilityEurope"),
+            _ => L10n.Get("AvailabilityUnknownScope")
+        };
+        return L10n.Format("AvailabilityIssued", scope, Date(row.Date));
+    }).ToArray() ?? [];
+
 }
 
 public sealed record PlayerInjury(string? Name, uint? TypeId, DateTime Date);

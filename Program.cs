@@ -859,7 +859,6 @@ public sealed class MainForm : Form
         var availability = detail?.Availability;
         injuryInfo.Visible = suspensionInfo.Visible = availability is not null;
         if (availability is null) return;
-        string Date(DateTime value) => value.ToString("d", L10n.Culture);
         void Set(Label label, string title, string[] entries, bool uncertain, string? note = null)
         {
             string summary = entries.Length == 0 ? L10n.Get(uncertain ? "AvailabilityUnknown" : "AvailabilityNone") :
@@ -870,20 +869,9 @@ public sealed class MainForm : Form
                 new[] { uncertain && entries.Length > 0 ? L10n.Get("AvailabilityIncomplete") : "", note ?? "" }
                 .Where(text => text.Length > 0))));
         }
-        Set(injuryInfo, "AvailabilityInjuries", availability.Injuries.OrderByDescending(row => row.Date).Select(row =>
-            L10n.Format("AvailabilityReturn", row.Name ?? L10n.Get("AvailabilityUnnamedInjury"), Date(row.Date))).ToArray(),
-            availability.InjuriesUncertain);
-        Set(suspensionInfo, "AvailabilityBans", availability.Suspensions?.OrderByDescending(row => row.Date).Select(row =>
-        {
-            string scope = row.Scope switch
-            {
-                "competition" => row.CompetitionName ?? L10n.Format("AvailabilityCompetition", row.CompetitionId?.ToString() ?? "—"),
-                "nation" => L10n.Format("AvailabilityNation", row.NationId?.ToString() ?? "—"),
-                "europe" => L10n.Get("AvailabilityEurope"),
-                _ => L10n.Get("AvailabilityUnknownScope")
-            };
-            return L10n.Format("AvailabilityIssued", scope, Date(row.Date));
-        }).ToArray() ?? [], availability.Suspensions is null, L10n.Get("AvailabilityBanNote"));
+        Set(injuryInfo, "AvailabilityInjuries", availability.InjuryEntries(), availability.InjuriesUncertain);
+        Set(suspensionInfo, "AvailabilityBans", availability.SuspensionEntries(), availability.Suspensions is null,
+            L10n.Get("AvailabilityBanNote"));
     }
 
     private void UpdatePlayerIdentity()

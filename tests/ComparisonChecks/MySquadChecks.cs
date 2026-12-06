@@ -13,6 +13,12 @@ internal static class MySquadChecks
     {
         var first = Player(1, 10, 75, 20, ca: 180);
         var better = Player(2, 10, 90, 12, ca: 80);
+        first.Availability = new PlayerAvailability
+        {
+            Injuries = [new PlayerInjury("Test injury", 7, new DateTime(2028, 8, 2))],
+            Suspensions = [new PlayerBan("competition", 32, null, null, new DateTime(2028, 8, 1))]
+        };
+        better.Availability = new PlayerAvailability { Suspensions = [] };
         var youth = Player(3, 11, 100, 20);
         var unsuitable = Player(4, 10, 125, 11);
         var missing = Player(5, 10, 125, 20); missing.Attributes.RemoveAt(0);
@@ -44,6 +50,14 @@ internal static class MySquadChecks
         var ranking = All(panel).OfType<DataGridView>().Single(g => g.Name == "MySquadRanking");
         check(scope.SelectedIndex == 0 && roster.Rows.Count == 4, "my squad UI defaults to first team");
         check(roster.ScrollBars == ScrollBars.Both && roster.Columns.Cast<DataGridViewColumn>().All(c => c.SortMode == DataGridViewColumnSortMode.Programmatic) && roster.Columns["Age"].DefaultCellStyle.Alignment == DataGridViewContentAlignment.MiddleRight, "squad grid retains scrolling sorting and numeric alignment");
+        DataGridViewCell Availability(uint uid) => roster.Rows.Cast<DataGridViewRow>()
+            .Single(row => ((PlayerRow)row.DataBoundItem).Uid == uid).Cells["Availability"];
+        var injured = Availability(1);
+        check((string)injured.FormattedValue == "Infortunio · Squalifica registrata" &&
+            injured.ToolTipText.Contains("Test injury") && injured.ToolTipText.Contains("Competizione 32"),
+            "roster shows both statuses with the details on hover");
+        check((string)Availability(2).FormattedValue == "—" && (string)Availability(4).FormattedValue == "Non verificabile",
+            "roster distinguishes unverified status from no recorded entries");
         scope.SelectedIndex = 2; Application.DoEvents();
         check(roster.Rows.Count == 6 && ranking.Rows.Count == 4, "scope applies to list and ranking together");
         var search = All(panel).OfType<TextBox>().Single(t => t.Name == "MySquadSearch"); search.Text = "1002";

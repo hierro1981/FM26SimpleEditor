@@ -13,6 +13,7 @@ public sealed class MySquadPanel : UserControl
     private readonly Label balance = new() { Name = "MySquadBalance", AutoSize = true, Margin = new Padding(10, 6, 0, 0) };
     private readonly Label count = new() { AutoSize = true, Anchor = AnchorStyles.Left };
     private readonly DataGridView roster = Grid("MySquadRoster");
+    private Dictionary<uint, PlayerAvailability?> rosterAvailability = [];
     private readonly DataGridView ranking = Grid("MySquadRanking");
     private readonly PitchControl pitch = new() { SelectionEnabled = true, MultiSelectionEnabled = true, SelectedPosition = "MC", MinimumSize = new Size(230, 350) };
     private readonly ComboBox position = new() { Name = "MySquadPosition", DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
@@ -146,9 +147,14 @@ public sealed class MySquadPanel : UserControl
             if (fields[i] is "Age" or "Ca" or "Pa" or "Id" or "Uid" or "ContractEndDisplay") c.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             roster.Columns.Add(c);
         }
+        roster.Columns.Insert(3, new DataGridViewTextBoxColumn
+        {
+            Name = "Availability", HeaderText = L10n.Get("AvailabilityRosterTitle"), Width = 235,
+            MinimumWidth = 100, SortMode = DataGridViewColumnSortMode.Programmatic
+        });
         roster.ColumnHeaderMouseClick += (_, e) =>
         {
-            string key = roster.Columns[e.ColumnIndex].DataPropertyName;
+            string key = roster.Columns[e.ColumnIndex].Name;
             descending = key == sortField && !descending; sortField = key; defaultOrder = false; RefreshRoster();
         };
         roster.CellFormatting += (_, e) =>
@@ -162,7 +168,26 @@ public sealed class MySquadPanel : UserControl
                 e.CellStyle!.BackColor = Color.FromArgb(255, 247, 220); e.CellStyle.ForeColor = Color.FromArgb(97, 68, 8);
                 e.CellStyle.SelectionBackColor = Color.FromArgb(143, 98, 20); e.CellStyle.SelectionForeColor = Color.White;
             }
-            roster.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = p.LoanDescription;
+            var cell = roster.Rows[e.RowIndex].Cells[e.ColumnIndex];
+            if (roster.Columns[e.ColumnIndex].Name != "Availability") { cell.ToolTipText = p.LoanDescription; return; }
+            var availability = rosterAvailability.GetValueOrDefault(p.Uid);
+            bool injured = availability?.HasInjury == true, banned = availability?.HasSuspension == true;
+            bool incomplete = availability?.Incomplete != false;
+            var statuses = new List<string>(2);
+            if (injured) statuses.Add(L10n.Get("AvailabilityRosterInjury"));
+            if (banned) statuses.Add(L10n.Get("AvailabilityRosterBan"));
+            e.Value = statuses.Count == 0 ? incomplete ? L10n.Get("AvailabilityRosterUnknown") : "—" : string.Join(" · ", statuses);
+            e.FormattingApplied = true;
+            if (injured || banned) e.CellStyle!.ForeColor = Color.FromArgb(153, 72, 10);
+            string[] lines = [
+                ..(availability?.InjuryEntries() ?? []),
+                ..(availability?.SuspensionEntries() ?? []),
+                incomplete ? L10n.Get("AvailabilityIncomplete") : "",
+                banned ? L10n.Get("AvailabilityBanNote") : "",
+                !incomplete && statuses.Count == 0 ? L10n.Get("AvailabilityNone") : "",
+                p.LoanDescription
+            ];
+            cell.ToolTipText = string.Join("\n", lines.Where(line => line.Length > 0));
         };
         var roleLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(6) };
         roleLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -381,9 +406,17 @@ public sealed class MySquadPanel : UserControl
         if (!binding && views.SelectedTab == tacticsTab && data.Status == "ready" && SelectedClub is ManagedSquad selected && !tactics.IsLoadedFor(selected.ClubUid))
             TacticsRequested?.Invoke(selected.ClubUid);
     }
+    private static int? AvailabilityRank(PlayerAvailability? availability)
+    {
+        if (availability is null) return null;
+        int rank = (availability.HasInjury ? 2 : 0) + (availability.HasSuspension ? 1 : 0);
+        return rank == 0 && availability.Incomplete ? null : rank;
+    }
+
     private void RefreshRoster()
     {
         var members = Members;
+        rosterAvailability = members.ToDictionary(p => p.Player.Uid, p => p.Availability);
         string text = search.Text.Trim();
         var rows = members.Select(p => p.Player).Where(p => text.Length == 0 || TextSearch.Contains(p.Name, text) ||
             p.Uid.ToString(CultureInfo.InvariantCulture).Contains(text) || p.Id?.ToString(CultureInfo.InvariantCulture).Contains(text) == true).ToArray();
@@ -391,13 +424,14 @@ public sealed class MySquadPanel : UserControl
         {
             "Team" => p.Team, "MainPosition" => PositionScheme.Rank(p.MainPosition), "Age" => p.Age,
             "Ca" => p.Ca, "Pa" => p.Pa, "Id" => p.Id, "Uid" => p.Uid, "ContractEndDisplay" => p.ContractEnd,
-            "ContractLabel" => p.ContractLabel, "PositionSummary" => p.PositionSummary, _ => p.Name
+            "ContractLabel" => p.ContractLabel, "PositionSummary" => p.PositionSummary,
+            "Availability" => AvailabilityRank(rosterAvailability.GetValueOrDefault(p.Uid)), _ => p.Name
         };
         var known = rows.Where(p => Value(p) is not null);
         var sorted = defaultOrder ? SquadSelection.DefaultOrder(rows).ToList() : (descending ? known.OrderByDescending(Value) : known.OrderBy(Value)).ThenBy(p => p.Uid)
             .Concat(rows.Where(p => Value(p) is null)).ToList();
         roster.DataSource = new BindingList<PlayerRow>(sorted); roster.ClearSelection(); open.Enabled = false;
-        foreach (DataGridViewColumn c in roster.Columns) c.HeaderCell.SortGlyphDirection = defaultOrder && c.DataPropertyName == "Ca" ? SortOrder.Descending : c.DataPropertyName == sortField ? descending ? SortOrder.Descending : SortOrder.Ascending : SortOrder.None;
+        foreach (DataGridViewColumn c in roster.Columns) c.HeaderCell.SortGlyphDirection = defaultOrder && c.DataPropertyName == "Ca" ? SortOrder.Descending : c.Name == sortField ? descending ? SortOrder.Descending : SortOrder.Ascending : SortOrder.None;
         count.Text = L10n.Format("MySquadCount", sorted.Count, members.Count);
     }
     private void RefreshRanking()

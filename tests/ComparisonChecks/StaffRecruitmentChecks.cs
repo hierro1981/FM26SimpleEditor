@@ -149,9 +149,17 @@ internal static class StaffRecruitmentChecks
             "compact notes retain full accessible detail and release space");
         UiNotes.Show=true; panel.SetLanguage(); Application.DoEvents();
         check(!notesButton.Visible && compactReason.Text.Contains('\n'), "expanded notes are restored immediately");
+        var preparing = Person(40); preparing.JobKey = "coach";
+        var changingJob = Person(41); changingJob.JobKey = "manager"; changingJob.JobPreferences["coach"] = 18;
+        data.Staff = [preparing, changingJob]; panel.SetData(data);
         var mode=All(panel).OfType<ComboBox>().Single(c=>c.Name=="RecruitMode");mode.SelectedIndex=1;Application.DoEvents();
         var choice=All(panel).OfType<ComboBox>().Single(c=>c.Name=="RecruitProfile");
-        check(choice.Items.Count==9 && grid.Rows.Count==2, "training mode offers every shared training category");
+        check(choice.Items.Count==9 && grid.Rows.Count==1 && ((StaffCandidate)grid.Rows[0].DataBoundItem).Uid == 40,
+            "training mode offers every category and selects only matching jobs by default");
+        var includeOther = All(panel).OfType<CheckBox>().Single(c=>c.Name=="RecruitIncludeOtherTrainingJobs");
+        includeOther.Checked = true; Application.DoEvents();
+        check(grid.Rows.Count == 2, "opt-in includes a manager with documented coaching affinity");
+        includeOther.Checked = false; Application.DoEvents();
         foreach(int width in new[]{950,760})
         {
             host.Width=width;Application.DoEvents();
@@ -164,6 +172,7 @@ internal static class StaffRecruitmentChecks
         check(All(panel).OfType<DataGridView>().Single(g=>g.Name=="RecruitCoaching").Rows.Count==9 && All(panel).OfType<Label>().Single(l=>l.Name=="RecruitReasons").Text.Contains("Person"), "selection displays candidate reasons and all coaching categories together");
         L10n.SetLanguage("en");panel.SetLanguage();Application.DoEvents();
         check(mode.SelectedIndex==1 && choice.Items.Count==9 && grid.Columns["InterestLabel"].HeaderText=="Estimated interest", "language changes preserve training selection and translate recruitment headers");
+        mode.SelectedIndex = 0;
         data.Staff = [good, poor, tooHigh]; panel.SetData(data); Application.DoEvents();
         var ignore = All(panel).OfType<CheckBox>().Single(c => c.Name == "RecruitIgnoreInterest");
         check(!ignore.Checked && grid.Rows.Count == 2, "interest filter remains active by default");

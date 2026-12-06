@@ -34,11 +34,11 @@ class AvailabilityTests(unittest.TestCase):
         valid = row(self.today, self.today + dt.timedelta(days=10), 321)
         expired = row(self.today - dt.timedelta(days=2), self.today - dt.timedelta(days=1), 321)
         unresolved = row(self.today, self.today, 322)
-        fixture = (bytes(layout.arrays_offset) + struct.pack("<I", 4) + valid + expired + unresolved + valid
+        fixture = (bytes(layout.arrays_offset) + struct.pack("<I", 5) + valid + expired + unresolved + valid + row(self.today, self.today, 323)[:-1] + b"\x01"
                    + bytes(4 * (len(layout.array_strides) + len(layout.list_entry_bytes) - 1)) + layout.tail)
-        record_index = Record(position_by_pindex={320: 0}, uids=[43])
+        record_index = Record(position_by_pindex={320: 0, 322: 1}, uids=[43, 45])
         self.assertEqual(read_injury_windows(fixture, layout, record_index, self.today, "fixture"),
-                         {43: [{"windowStart": "2028-08-01", "date": "2028-08-11"}]})
+                         {43: [{"windowStart": "2028-08-01", "date": "2028-08-11"}], 45: [{"date": None}]})
 
     def test_ban_scope_and_unknown_coverage(self):
         ban = Record(scope="competition", competition_id=32, competition_name=None, nation_id=None, issued_date=self.today)

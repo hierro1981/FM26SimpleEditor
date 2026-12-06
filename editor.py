@@ -306,16 +306,19 @@ def read_injury_windows(section, layout, records, clock, file_name):
     by_uid = {}
     seen = set()
     for at in range(start, start + 14 * walk.window_a_rows, 14):
-        first, last = decode_date(section, at + 1), decode_date(section, at + 5)
-        if section[at] != layout.lead_byte or section[at + 13] != 0 or first is None or last is None or first > last:
+        if section[at] != layout.lead_byte:
             raise ValueError("Malformed injury window")
-        if first < clock:
-            continue
+        first, last = decode_date(section, at + 1), decode_date(section, at + 5)
         selector, = struct.unpack_from("<I", section, at + 9)
         pos = records.position_by_pindex.get(selector - 1)
         if pos is None:
             continue
         uid = records.uids[pos]
+        if section[at + 13] != 0 or first is None or last is None or first > last:
+            by_uid.setdefault(uid, []).append(dict(date=None))
+            continue
+        if first < clock:
+            continue
         key = uid, first, last
         if key not in seen:
             seen.add(key)

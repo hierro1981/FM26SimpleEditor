@@ -1,5 +1,9 @@
 # Changelog
 
+### In sviluppo
+
+- **Trova staff:** più profili e predisposizioni per incarico nei salvataggi FM27. I probabili svincolati sono distinti dai profili senza situazione contrattuale determinabile.
+
 ### v16.7.0
 
 - **Trova staff:** le categorie di allenamento filtrano per incarico compatibile e mostrano le stelle della categoria selezionata.

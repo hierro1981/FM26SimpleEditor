@@ -19,7 +19,7 @@ public sealed record StaffCandidate(StaffRow Person, StaffSearchProfile Profile,
     public string Name => Person.Name;
     public uint Uid => Person.Uid;
     public uint? PublicId => Person.Id;
-    public string Club => Person.NoClubRecord ? L10n.Get("RecruitNoClubRecord") : Person.ClubName;
+    public string Club => Person.NoClubRecord ? L10n.Get(Person.FreeAgentInferred ? "RecruitFreeAgentInferred" : "RecruitNoClubRecord") : Person.ClubName;
     public int? ClubReputation => Person.ClubReputation is >= 1 and <= 10000 ? Person.ClubReputation : null;
     public string CurrentRole => Person.RoleDisplay;
     public string Team => Person.TeamDisplay;
@@ -188,7 +188,7 @@ public static class StaffRecruitment
         }
         if (person.NoClubRecord)
         {
-            reasons.Add(L10n.Get("RecruitNoClubEvidence"));
+            reasons.Add(L10n.Get(person.FreeAgentInferred ? "RecruitFreeAgentEvidence" : "RecruitNoClubEvidence"));
             band = StaffInterest.Uncertain;
         }
         if ((person.NoClubRecord && person.PossibleBoardReference) || person.JobKey == "chairperson" || person.JobKey == "director")

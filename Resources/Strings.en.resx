@@ -2870,4 +2870,6 @@ Click a column to sort it alone; Ctrl/Shift+click adds a criterion or reverses a
   <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Include other compatible jobs</value></data>
   <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Also show people with the required secondary job or a job affinity of at least 15/20. Training stars alone do not qualify.</value></data>
   <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Selected category stars</value></data>
+  <data name="RecruitFreeAgentInferred" xml:space="preserve"><value>Likely free agent</value></data>
+  <data name="RecruitFreeAgentEvidence" xml:space="preserve"><value>The readable profile suggests a free agent. Check availability and appointments in the game before making an offer.</value></data>
 </root>

@@ -103,7 +103,7 @@ def recover_staff(store, employed_uids, progress=None):
             hasContract=False, isHumanManager=False, noClubRecord=True,
             possibleBoardReference=possible_board_reference(raw, ability_at, club_index) is not None,
             ca=block.ability.current, pa=block.ability.potential,
-            jobPreferences=preferred_jobs(native._read_job_ratings(raw, header, decoder.last_block_start, layouts)),
+            jobPreferences=preferred_jobs(native._read_job_ratings(raw, header, None, decoder.last_block_start, layouts)),
             attributes=attributes, personality=values(personality, PERSONALITY),
             reputation=reputation_at_block(raw, (header, ability_at), layout),
             preferences=preferences_at_block(raw, (header, ability_at), layout)))

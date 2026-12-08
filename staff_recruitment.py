@@ -107,6 +107,14 @@ def recruitment_pool(store, progress=None):
     # Keep all employment rows: interest uses the strongest current employer,
     # and own-club exclusion considers every row of a multiply-employed person.
     result.extend(recovered)
+    if edition(store.save.info) == "FM27":
+        from fmsave import FmsaveError
+        from staff_candidates import merge_candidates
+        try:
+            candidates = tuple(store.save.staff_candidates())
+        except (FmsaveError, OSError, ValueError):
+            candidates = ()
+        result = merge_candidates(result, candidates, clubs, teams)
     store._recruitment_pool = result
     return result
 

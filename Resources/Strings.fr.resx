@@ -1250,4 +1250,6 @@
   <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Inclure les autres fonctions compatibles</value></data>
   <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Affiche aussi les personnes ayant la fonction requise comme poste secondaire ou une affinité d’au moins 15/20. Les étoiles seules ne suffisent pas.</value></data>
   <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Étoiles de la catégorie choisie</value></data>
+  <data name="RecruitFreeAgentInferred" xml:space="preserve"><value>Probablement sans club</value></data>
+  <data name="RecruitFreeAgentEvidence" xml:space="preserve"><value>Le profil lisible suggère une personne sans club. Vérifiez sa disponibilité et ses fonctions dans le jeu avant toute offre.</value></data>
 </root>

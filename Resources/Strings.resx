@@ -2870,4 +2870,6 @@ Clic su una colonna per ordinarla da sola; Ctrl/Shift+clic aggiunge un criterio 
   <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Includi altri incarichi compatibili</value></data>
   <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Mostra anche chi ha l’incarico richiesto come secondario o una predisposizione di almeno 15/20. Le sole stelle di allenamento non bastano.</value></data>
   <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Stelle categoria selezionata</value></data>
+  <data name="RecruitFreeAgentInferred" xml:space="preserve"><value>Probabile svincolato</value></data>
+  <data name="RecruitFreeAgentEvidence" xml:space="preserve"><value>Profilo probabilmente svincolato secondo i dati leggibili. Verifica nel gioco disponibilità e incarichi prima di fare un’offerta.</value></data>
 </root>

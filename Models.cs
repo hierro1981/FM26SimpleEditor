@@ -279,6 +279,8 @@ public sealed class StaffRow
     public int? ClubNationId { get; set; }
     public int? ClubReputation { get; set; }
     public bool NoClubRecord { get; set; }
+    public string? EmploymentStatus { get; set; }
+    [JsonIgnore] public bool FreeAgentInferred => NoClubRecord && !PossibleBoardReference && EmploymentStatus == "free_agent_inferred";
     public bool PossibleBoardReference { get; set; }
     public string? RetirementDate { get; set; }
     public int EmploymentCount { get; set; }

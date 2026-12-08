@@ -1250,4 +1250,6 @@
   <data name="RecruitIncludeOtherTrainingJobs" xml:space="preserve"><value>Andere passende Aufgaben einbeziehen</value></data>
   <data name="RecruitOtherTrainingJobsHint" xml:space="preserve"><value>Zeigt auch Personen mit passender Zweitaufgabe oder einer Eignung von mindestens 15/20. Trainingssterne allein reichen nicht aus.</value></data>
   <data name="RecruitSelectedTrainingStars" xml:space="preserve"><value>Sterne der gewählten Kategorie</value></data>
+  <data name="RecruitFreeAgentInferred" xml:space="preserve"><value>Vermutlich vereinslos</value></data>
+  <data name="RecruitFreeAgentEvidence" xml:space="preserve"><value>Das lesbare Profil deutet auf eine vereinslose Person hin. Prüfe Verfügbarkeit und Aufgaben im Spiel, bevor du ein Angebot machst.</value></data>
 </root>

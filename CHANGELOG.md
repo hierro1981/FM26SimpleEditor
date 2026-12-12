@@ -1,6 +1,6 @@
 # Changelog
 
-### In sviluppo
+### v16.8.0
 
 - **FM27 27.2.0:** compatibilità con la build 27.2.0+2531741; aggiornati allenamento, tattiche e storico attributi.
 

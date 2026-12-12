@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.7.0
+# FM Simple Editor · v16.8.0
 
 [![Download totali](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ Editor gratuito per **Football Manager 26 e 27** su Windows. Apri un salvataggio
 
 ## Compatibilità FM26 e FM27
 
-FM Simple Editor **16.7.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.1.1**.
+FM Simple Editor **16.8.0** supporta i salvataggi locali di **Football Manager 26 e Football Manager 27**, inclusa la versione **27.2.0**.
 
 **La mia squadra → Finanze** permette di consultare e modificare il saldo corrente del club nella valuta base del salvataggio. I budget per trasferimenti e stipendi non sono modificabili. Le modifiche vengono salvate in un nuovo file, così puoi conservare l’originale.
 
@@ -82,7 +82,7 @@ Le categorie di allenamento mostrano di default lo staff con l’incarico richie
 
 I candidati al limite e quelli con informazioni insufficienti restano inclusi; puoi mostrare anche i meno plausibili. Cerca per nome, club, incarico o ID, scegli quanti risultati vedere e, facoltativamente, simula uno stipendio settimanale. **Copia valutazione per feedback** prepara un riepilogo da accompagnare alla risposta ottenuta nel gioco.
 
-L’interesse è una stima sperimentale, non una probabilità o una garanzia di accettazione. Lo stipendio ipotizzato non invia offerte al gioco. La ricerca copre lo staff leggibile collegato ai club, esclude il tuo staff e non include necessariamente tutti i disoccupati. Un contratto non letto non significa che la persona sia libera. Le stelle per incarico sono valutazioni del tool; per i medici non vengono inventate stelle di idoneità.
+L’interesse è una stima sperimentale, non una probabilità o una garanzia di accettazione. Lo stipendio ipotizzato non invia offerte al gioco. La ricerca include lo staff leggibile dei club e i profili FM27 recuperati senza club rilevato. Esclude il tuo staff e distingue i probabili svincolati dai profili con situazione contrattuale non determinata. Un contratto non letto non significa che la persona sia libera. Le stelle per incarico sono valutazioni del tool; per i medici non vengono inventate stelle di idoneità.
 
 ### Seguire i progressi
 
@@ -108,6 +108,11 @@ In **Opzioni → Verifica aggiornamenti all’avvio**, puoi attivare o disattiva
 ## Storico delle release
 
 Le voci seguenti descrivono le funzionalità al momento di ciascun rilascio; per il supporto attuale consulta la sezione di compatibilità iniziale.
+
+### v16.8.0
+
+- **FM27 27.2.0:** supporto per la build 27.2.0+2531741, con allenamento, tattiche e storico attributi.
+- **Trova staff:** più profili e predisposizioni per incarico, con indicazione dei probabili svincolati.
 
 ### v16.7.0
 

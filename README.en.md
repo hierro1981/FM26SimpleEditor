@@ -1,4 +1,4 @@
-# FM Simple Editor · v16.7.0
+# FM Simple Editor · v16.8.0
 
 [![Total downloads](https://img.shields.io/github/downloads/hierro1981/FM26SimpleEditor/total.svg)](https://github.com/hierro1981/FM26SimpleEditor/releases)
 
@@ -10,7 +10,7 @@ A free **Football Manager 26 and 27** editor for Windows. Open a save, find a pl
 
 ## FM26 and FM27 compatibility
 
-FM Simple Editor **16.7.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.1.1**.
+FM Simple Editor **16.8.0** supports local saves from **Football Manager 26 and Football Manager 27**, including version **27.2.0**.
 
 Use **My squad → Finances** to view and edit the club’s current balance in the save’s base currency. Transfer and wage budgets are not editable. Edits are saved to a new file so you can keep the original.
 
@@ -82,7 +82,7 @@ Training categories default to candidates with the matching job and display the 
 
 Borderline and insufficient-information candidates remain included; you can also show unlikely targets. Search by name, club, job or ID, choose the number of results and optionally simulate a weekly wage. **Copy assessment for feedback** prepares a summary to accompany the response received in game.
 
-Interest is an experimental estimate, not a probability or a guarantee of acceptance. The assumed wage sends no offer to the game. Search covers readable staff linked to clubs, excludes your own staff and does not necessarily include all unemployed staff. An unread contract does not mean the person is free. Job stars are tool estimates; no suitability stars are invented for doctors.
+Interest is an experimental estimate, not a probability or a guarantee of acceptance. The assumed wage sends no offer to the game. Search includes readable club staff and FM27 profiles recovered without a detected club. It excludes your own staff and distinguishes likely free agents from profiles with unknown employment. An unread contract does not mean the person is free. Job stars are tool estimates; no suitability stars are invented for doctors.
 
 ### Track progress
 
@@ -106,6 +106,11 @@ Use **Options → Check for updates at startup** to turn automatic checks on or 
 - Creating players, moving them between clubs, editing staff or tactics, and live editing are not available.
 
 ## Changes, newest first
+
+### v16.8.0
+
+- **FM27 27.2.0:** support for build 27.2.0+2531741, including training, tactics and attribute history.
+- **Find staff:** more profiles and job affinity ratings, with likely free agents flagged.
 
 ### v16.7.0
 

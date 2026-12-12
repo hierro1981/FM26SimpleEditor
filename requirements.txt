@@ -1,2 +1,2 @@
-fmsave==0.18.0
+fmsave==0.18.2
 zstandard==0.25.0

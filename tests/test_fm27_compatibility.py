@@ -56,6 +56,17 @@ class FM27CompatibilityChecks(unittest.TestCase):
         value.section_schemas['tactics_man']=27
         with self.assertRaises(ValueError):compatible_layout(value)
 
+    def test_2720_supports_checked_tactics_and_history_schemas(self):
+        from save_compatibility import FM27_2720_BUILD, history_fm27
+        value = info(FM27_2720_BUILD)
+        value.section_schemas['tactics_man'] = 27
+        self.assertTrue(capabilities(value)['canSave'])
+        self.assertTrue(history_fm27(value))
+        self.assertEqual(compatible_layout(value).slot_tag, bytes.fromhex('440002'))
+        value.section_schemas['tactics_man'] = 26
+        with self.assertRaises(ValueError):
+            compatible_layout(value)
+
     def test_fm26_write_support_is_preserved(self):
         value=N(game='FM26',build='26.3.2+2329565',section_schemas={'game_db':4000})
         self.assertTrue(capabilities(value)['canSave'])

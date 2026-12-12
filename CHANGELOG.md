@@ -2,6 +2,8 @@
 
 ### In sviluppo
 
+- **FM27 27.2.0:** compatibilità con la build 27.2.0+2531741; aggiornati allenamento, tattiche e storico attributi.
+
 - **Trova staff:** più profili e predisposizioni per incarico nei salvataggi FM27. I probabili svincolati sono distinti dai profili senza situazione contrattuale determinabile.
 
 ### v16.7.0
